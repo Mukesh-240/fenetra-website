@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import Image from 'next/image';
 import { products } from '@/data/products';
+import { blogPosts } from '@/data/blog-posts';
 import { industries } from '@/data/industries';
 import { suppliers } from '@/data/suppliers';
 import { RefreshCw, CircleDollarSign, FlaskConical, Truck } from 'lucide-react';
@@ -290,26 +291,16 @@ export default function Home() {
             <h2>Latest Insights</h2>
           </div>
           <div className="blog-grid">
-            <div className="blog-card">
-              <div className="blog-date">Oct 15, 2026</div>
-              <h3>Understanding Melt Flow Index and Why It Matters</h3>
-              <p>Learn how MFI affects processability and the final mechanical properties of your moulded products.</p>
-              <Link href="/blog" className="link-arrow">Read More &rarr;</Link>
-            </div>
-            <div className="blog-card">
-              <div className="blog-date">Sep 28, 2026</div>
-              <h3>Virgin vs. Reprocessed PPCP: How to Choose</h3>
-              <p>A comprehensive guide to selecting the right polymer grade based on application requirements and cost constraints.</p>
-              <Link href="/blog" className="link-arrow">Read More &rarr;</Link>
-            </div>
-            <div className="blog-card">
-              <div className="blog-date">Sep 10, 2026</div>
-              <h3>The Circular Economy in Indian Plastics Manufacturing</h3>
-              <p>Exploring the growing role of high-quality reprocessed materials in sustainable manufacturing practices.</p>
-              <Link href="/blog" className="link-arrow">Read More &rarr;</Link>
-            </div>
-          </div>
+            {blogPosts.slice(0, 3).map(post => (
+              <div key={post.slug} className="blog-card">
+                <div className="blog-date">{post.date}</div>
+                <h3>{post.title}</h3>
+                <p>{post.excerpt}</p>
+                <Link href={`/blog/${post.slug}`} className="link-arrow">Read More →</Link>
+              </div>
+            ))}
         </div>
+          </div>
       </section>
 
       {/* SECTION 11: CLOSING CTA BAND */}
@@ -325,7 +316,7 @@ export default function Home() {
         </div>
       </section>
 
-      <style>{`
+      <style jsx>{`
         /* Global Section Styles */
         section {
           padding: 5rem 0;
