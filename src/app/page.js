@@ -8,67 +8,12 @@ import { industries } from '@/data/industries';
 import { suppliers } from '@/data/suppliers';
 import { RefreshCw, CircleDollarSign, FlaskConical, Truck } from 'lucide-react';
 import Marquee from 'react-fast-marquee';
+import Hero from '@/components/Hero';
 
 export default function Home() {
   return (
     <>
-      {/* SECTION 1: HERO */}
-      <section className="hero">
-        <video 
-          className="hero-video-bg"
-          autoPlay 
-          loop 
-          muted 
-          playsInline
-        >
-          <source src="/videos/hero-bg.mp4" type="video/mp4" />
-        </video>
-        <div className="hero-overlay"></div>
-        <div className="container">
-          <div className="hero-content">
-            <div className="hero-overline">RELIANCE AUTHORIZED DISTRIBUTOR</div>
-            <h1>
-              Premium Raw Material Supplier
-              <span>Plastic & Polymer Granules</span>
-            </h1>
-            <p className="hero-tagline">
-              Quality Polymers. Sustainable Solutions. Trusted Partnerships.
-            </p>
-            <div className="hero-actions">
-              <Link href="/contact" className="btn btn--amber btn--large">Request a Quotation</Link>
-              <a href="/Fenetra-Industries-Brochure.pdf" download className="btn btn--ghost btn--large">Download Brochure</a>
-            </div>
-          </div>
-          <div className="hero-spec">
-            <div className="spec-plate">
-              <div className="spec-row">
-                <span className="spec-label">GRADE</span>
-                <span className="spec-value">PP-B120MA</span>
-              </div>
-              <div className="spec-divider"></div>
-              <div className="spec-row">
-                <span className="spec-label">MFI</span>
-                <span className="spec-value">20-30 g/10min</span>
-              </div>
-              <div className="spec-divider"></div>
-              <div className="spec-row">
-                <span className="spec-label">DENSITY</span>
-                <span className="spec-value">0.90-0.91 g/cm³</span>
-              </div>
-              <div className="spec-divider"></div>
-              <div className="spec-row">
-                <span className="spec-label">TYPE</span>
-                <span className="spec-value">Virgin</span>
-              </div>
-              <div className="spec-divider"></div>
-              <div className="spec-row">
-                <span className="spec-label">APPLICATION</span>
-                <span className="spec-value">Injection Moulding</span>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
+      <Hero />
 
       {/* SECTION 2: STATS STRIP */}
       <section className="stats-strip section--dark">
@@ -364,110 +309,6 @@ export default function Home() {
         }
         .link-arrow:hover { color: var(--navy); }
 
-        /* Section 1: Hero */
-        .hero { 
-          background: var(--navy); 
-          color: white; 
-          padding: 5rem 0 4rem; 
-          position: relative; 
-          overflow: hidden; 
-          min-height: 600px; 
-          display: flex; 
-          align-items: center; 
-        }
-        .hero-video-bg {
-          position: absolute;
-          top: 50%;
-          left: 50%;
-          min-width: 100%;
-          min-height: 100%;
-          width: auto;
-          height: auto;
-          transform: translateX(-50%) translateY(-50%);
-          z-index: 0;
-          object-fit: cover;
-        }
-        .hero-overlay {
-          position: absolute;
-          top: 0;
-          left: 0;
-          width: 100%;
-          height: 100%;
-          background: rgba(11, 36, 64, 0.65);
-          z-index: 1;
-        }
-        .hero .container {
-          position: relative;
-          z-index: 2;
-        }
-        .hero::before { 
-          content: ''; 
-          position: absolute; 
-          top: 0; 
-          right: 0; 
-          width: 50%; 
-          height: 100%; 
-          background: radial-gradient(circle at 70% 50%, rgba(37,99,235,0.15) 0%, transparent 60%); 
-        }
-        .hero 
-        .hero-overline { 
-          font-family: var(--font-mono); 
-          font-size: 0.75rem; 
-          text-transform: uppercase; 
-          letter-spacing: 0.12em; 
-          color: var(--amber); 
-          margin-bottom: 1.5rem; 
-          display: flex; 
-          align-items: center; 
-          gap: 0.75rem; 
-        }
-        .hero-overline::before { 
-          content: ''; 
-          width: 32px; 
-          height: 2px; 
-          background: var(--amber); 
-        }
-        .hero h1 { 
-          font-size: clamp(2.5rem, 5vw, 3.75rem); 
-          margin-bottom: 1.5rem; 
-          color: white; 
-          line-height: 1.1;
-          letter-spacing: -0.02em;
-        }
-        .hero h1 span { 
-          color: var(--cobalt); 
-          display: block; 
-          margin-top: 0.5rem;
-        }
-        .hero-tagline { 
-          font-size: 1.125rem; 
-          color: rgba(255,255,255,0.7); 
-          margin-bottom: 2.5rem; 
-          max-width: 500px; 
-          line-height: 1.7; 
-        }
-        .hero-actions { 
-          display: flex; 
-          gap: 1rem; 
-          flex-wrap: wrap; 
-        }
-        .spec-plate {
-          background: rgba(255,255,255,0.03);
-          border: 1px solid rgba(255,255,255,0.1);
-          border-radius: 8px;
-          padding: 2rem;
-          backdrop-filter: blur(10px);
-        }
-        .spec-row {
-          display: flex;
-          justify-content: space-between;
-          padding: 0.75rem 0;
-          font-family: var(--font-mono);
-          font-size: 0.875rem;
-        }
-        .spec-label { color: rgba(255,255,255,0.5); }
-        .spec-value { color: white; font-weight: 500; text-align: right; }
-        .spec-divider { height: 1px; background: rgba(255,255,255,0.1); }
 
         /* Section 2: Stats */
         .stats-strip { padding: 3rem 0; }
@@ -778,12 +619,8 @@ export default function Home() {
         }
         
         @media (max-width: 768px) {
-          .hero .container, .two-col { grid-template-columns: 1fr; gap: 3rem; }
-          .hero-content { text-align: center; }
-          .hero-overline { justify-content: center; }
-          .hero-actions { justify-content: center; }
-          .spec-plate { max-width: 500px; margin: 0 auto; }
-          
+          .two-col { grid-template-columns: 1fr; gap: 3rem; }
+
           .stats-grid { grid-template-columns: repeat(2, 1fr); }
           .industry-grid, .blog-grid, .advantage-grid { grid-template-columns: 1fr; }
           .vision-mission { grid-template-columns: 1fr; }
