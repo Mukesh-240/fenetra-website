@@ -4,6 +4,7 @@
   --navy: #0B2440;
   --navy-80: rgba(11,36,64,0.8);
   --navy-90: rgba(11,36,64,0.9);
+  --navy-deep: #061122;
   --graphite: #2A2F36;
   --cobalt: #1E6FD9;
   --cobalt-dark: #1859B0;
@@ -13,6 +14,12 @@
   --offwhite: #F6F8FA;
   --coolgrey: #E4E8EC;
   --white: #FFFFFF;
+
+  --grey-100: #F3F4F6;
+  --grey-300: #D1D5DB;
+  --grey-400: #9CA3AF;
+  --grey-500: #6B7280;
+  --grey-600: #374151;
 
   --font-display: 'Montserrat', sans-serif;
   --font-body: 'Plus Jakarta Sans', sans-serif;
@@ -30,6 +37,7 @@
   --radius: 8px;
   --radius-lg: 12px;
   --radius-xl: 16px;
+  --radius-2xl: 20px;
 
   --transition: all 0.3s ease;
   --transition-fast: all 0.15s ease;
@@ -38,6 +46,10 @@
   --shadow-md: 0 4px 12px rgba(0,0,0,0.1);
   --shadow-lg: 0 12px 24px rgba(0,0,0,0.12);
   --shadow-xl: 0 20px 40px rgba(0,0,0,0.15);
+
+  --hero-overlay: rgba(6,17,34,.72);
+  --header-h: 90px;
+  --header-h-scrolled: 68px;
 }
 
 *, *::before, *::after {
