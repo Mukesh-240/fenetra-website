@@ -3,14 +3,44 @@ import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
 import { usePathname } from 'next/navigation';
-import { Phone, Mail, Menu, X, ShieldCheck } from 'lucide-react';
+import { Phone, Mail, Menu, X, ShieldCheck, ChevronDown } from 'lucide-react';
 
+/* Grouped nav. Four pages — clients, suppliers, locations and the blog — were
+   reachable only from the footer or by typing the URL, so to any visitor they
+   did not exist. Grouping keeps the bar at seven items while exposing all
+   fourteen. `href` on a group is the landing page for the group label itself,
+   so a parent is never a dead click. */
 const NAV_LINKS = [
   { href: '/', label: 'Home' },
-  { href: '/products', label: 'Products' },
+  {
+    href: '/products',
+    label: 'Products',
+    children: [
+      { href: '/products', label: 'All Grades', desc: 'Five grades with published figures' },
+      { href: '/compare', label: 'Compare Grades', desc: 'Every specification side by side' },
+      { href: '/reprocessing', label: 'Reprocessed PPCP', desc: 'Our in-house recycled line' },
+    ],
+  },
   { href: '/industries', label: 'Industries' },
-  { href: '/quality', label: 'Quality' },
-  { href: '/about', label: 'About' },
+  {
+    href: '/quality',
+    label: 'Quality',
+    children: [
+      { href: '/quality', label: 'Quality & Certifications', desc: 'What every consignment is checked against' },
+      { href: '/logistics', label: 'Logistics & Delivery', desc: 'Storage, fleet and dispatch' },
+    ],
+  },
+  {
+    href: '/about',
+    label: 'Company',
+    children: [
+      { href: '/about', label: 'About Us', desc: 'Who we are and where we operate' },
+      { href: '/clients', label: 'Clients', desc: 'Who we supply' },
+      { href: '/suppliers', label: 'Suppliers', desc: 'Where the material comes from' },
+      { href: '/locations', label: 'Locations', desc: 'Two branches in Sriperumbudur' },
+    ],
+  },
+  { href: '/blog', label: 'Insights' },
   { href: '/contact', label: 'Contact' },
 ];
 
@@ -27,8 +57,18 @@ export default function Header() {
   const [scrolled, setScrolled] = useState(false);
   const pathname = usePathname();
 
+  const [openMenu, setOpenMenu] = useState(null);
+
   const isActive = (href) =>
     href === '/' ? pathname === '/' : pathname.startsWith(href);
+
+  /* A group is current when any page inside it is, not only its own landing
+     page — otherwise /clients would leave the whole Company group looking
+     unvisited. */
+  const isGroupActive = (item) =>
+    item.children
+      ? item.children.some((child) => isActive(child.href))
+      : isActive(item.href);
 
   // Condense the bar once the user leaves the top. Only the header's own
   // height and background change, so page content beneath never reflows.
@@ -51,7 +91,18 @@ export default function Header() {
   // Route change closes the panel, otherwise it stays open over the new page.
   useEffect(() => {
     setMobileMenuOpen(false);
+    setOpenMenu(null);
   }, [pathname]);
+
+  // Escape closes an open dropdown, matching the mobile panel's behaviour.
+  useEffect(() => {
+    if (!openMenu) return;
+    const onKey = (e) => {
+      if (e.key === 'Escape') setOpenMenu(null);
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [openMenu]);
 
   useEffect(() => {
     if (!mobileMenuOpen) return;
@@ -59,6 +110,7 @@ export default function Header() {
     const onKeyDown = (e) => {
       if (e.key === 'Escape') setMobileMenuOpen(false);
     };
+
 
     // Stop the page scrolling behind the open panel.
     const previousOverflow = document.body.style.overflow;
@@ -117,17 +169,62 @@ export default function Header() {
             />
           </Link>
 
+          {/* The group opens on hover for pointers and on focus for keyboards.
+              onFocus/onBlur sit on the wrapper and use relatedTarget so tabbing
+              between items inside the panel does not close it — a menu that
+              shuts the moment focus moves within it is unusable by keyboard. */}
           <nav className="nav" aria-label="Primary">
-            {NAV_LINKS.map((link) => (
-              <Link
-                key={link.href}
-                href={link.href}
-                className={isActive(link.href) ? 'nav-link is-active' : 'nav-link'}
-                aria-current={isActive(link.href) ? 'page' : undefined}
-              >
-                {link.label}
-              </Link>
-            ))}
+            {NAV_LINKS.map((link) =>
+              link.children ? (
+                <div
+                  key={link.label}
+                  className="nav-group"
+                  onMouseEnter={() => setOpenMenu(link.label)}
+                  onMouseLeave={() => setOpenMenu(null)}
+                  onFocus={() => setOpenMenu(link.label)}
+                  onBlur={(e) => {
+                    if (!e.currentTarget.contains(e.relatedTarget)) setOpenMenu(null);
+                  }}
+                >
+                  <Link
+                    href={link.href}
+                    className={isGroupActive(link) ? 'nav-link is-active' : 'nav-link'}
+                    aria-expanded={openMenu === link.label}
+                    aria-haspopup="true"
+                  >
+                    {link.label}
+                    <ChevronDown size={14} strokeWidth={2.5} aria-hidden="true" />
+                  </Link>
+
+                  <div
+                    className={openMenu === link.label ? 'menu is-open' : 'menu'}
+                    role="group"
+                    aria-label={link.label}
+                  >
+                    {link.children.map((child) => (
+                      <Link
+                        key={child.href}
+                        href={child.href}
+                        className={isActive(child.href) ? 'menu-item is-active' : 'menu-item'}
+                        aria-current={isActive(child.href) ? 'page' : undefined}
+                      >
+                        <span className="menu-item-label">{child.label}</span>
+                        <span className="menu-item-desc">{child.desc}</span>
+                      </Link>
+                    ))}
+                  </div>
+                </div>
+              ) : (
+                <Link
+                  key={link.href}
+                  href={link.href}
+                  className={isActive(link.href) ? 'nav-link is-active' : 'nav-link'}
+                  aria-current={isActive(link.href) ? 'page' : undefined}
+                >
+                  {link.label}
+                </Link>
+              )
+            )}
           </nav>
 
           <div className="actions">
@@ -152,18 +249,37 @@ export default function Header() {
         className={`mobile-panel ${mobileMenuOpen ? 'is-open' : ''}`}
         hidden={!mobileMenuOpen}
       >
+        {/* Flattened rather than accordioned. On a phone an extra tap to reveal
+            four links costs more than the scroll they'd have saved, and a
+            collapsed group hides exactly the pages this menu exists to expose. */}
         <nav aria-label="Mobile">
-          {NAV_LINKS.map((link, i) => (
-            <Link
-              key={link.href}
-              href={link.href}
-              className={isActive(link.href) ? 'mobile-link is-active' : 'mobile-link'}
-              aria-current={isActive(link.href) ? 'page' : undefined}
-              style={{ '--i': i }}
-            >
-              {link.label}
-            </Link>
-          ))}
+          {NAV_LINKS.map((link, i) =>
+            link.children ? (
+              <div className="mobile-group" key={link.label} style={{ '--i': i }}>
+                <span className="mobile-group-label">{link.label}</span>
+                {link.children.map((child) => (
+                  <Link
+                    key={child.href}
+                    href={child.href}
+                    className={isActive(child.href) ? 'mobile-link is-active' : 'mobile-link'}
+                    aria-current={isActive(child.href) ? 'page' : undefined}
+                  >
+                    {child.label}
+                  </Link>
+                ))}
+              </div>
+            ) : (
+              <Link
+                key={link.href}
+                href={link.href}
+                className={isActive(link.href) ? 'mobile-link is-active' : 'mobile-link'}
+                aria-current={isActive(link.href) ? 'page' : undefined}
+                style={{ '--i': i }}
+              >
+                {link.label}
+              </Link>
+            )
+          )}
         </nav>
         <div className="mobile-footer">
           <a href={PHONE_HREF} className="mobile-contact">
@@ -325,11 +441,105 @@ export default function Header() {
         }
 
         /* ---- Desktop nav ---- */
+        /* --space-lg, not --space-xl: seven items plus the logo and the CTA no
+           longer fit at 2rem gaps on a 1280px container. */
         .nav {
           display: flex;
           align-items: center;
-          gap: var(--space-xl);
+          gap: var(--space-lg);
           margin-left: auto;
+        }
+
+        /* ---- Dropdown ----
+           The panel is always in the DOM and hidden with visibility, not
+           display:none, so it can transition and so its links stay reachable to
+           assistive tech that ignores hover. */
+        .nav-group {
+          position: relative;
+          display: flex;
+          align-items: center;
+        }
+
+        .nav-group :global(.nav-link) {
+          display: inline-flex;
+          align-items: center;
+          gap: 0.3rem;
+        }
+
+        .nav-group :global(.nav-link svg) {
+          transition: transform var(--dur) var(--ease);
+        }
+
+        .nav-group:hover :global(.nav-link svg),
+        .nav-group:focus-within :global(.nav-link svg) {
+          transform: rotate(180deg);
+        }
+
+        .menu {
+          position: absolute;
+          top: 100%;
+          left: 50%;
+          z-index: 20;
+          min-width: 260px;
+          padding: var(--space-sm);
+          background: var(--white);
+          border: 1px solid var(--coolgrey);
+          border-radius: var(--radius-lg);
+          box-shadow: 0 20px 44px rgba(10, 42, 78, 0.16);
+          opacity: 0;
+          visibility: hidden;
+          transform: translate(-50%, 6px);
+          transition:
+            opacity var(--dur) var(--ease),
+            transform var(--dur) var(--ease),
+            visibility var(--dur);
+        }
+
+        /* A gap between the trigger and the panel would close the menu as the
+           pointer crosses it. This pad keeps hover unbroken without showing. */
+        .menu::before {
+          content: '';
+          position: absolute;
+          top: -10px;
+          left: 0;
+          right: 0;
+          height: 10px;
+        }
+
+        .menu.is-open {
+          opacity: 1;
+          visibility: visible;
+          transform: translate(-50%, 10px);
+        }
+
+        .menu :global(.menu-item) {
+          display: block;
+          padding: 0.625rem 0.75rem;
+          border-radius: var(--radius);
+          transition: background var(--dur-fast) var(--ease);
+        }
+
+        .menu :global(.menu-item:hover) {
+          background: var(--offwhite);
+        }
+
+        .menu :global(.menu-item.is-active) {
+          background: var(--azure-light);
+        }
+
+        .menu :global(.menu-item-label) {
+          display: block;
+          font-size: 0.875rem;
+          font-weight: 600;
+          color: var(--navy);
+          margin-bottom: 0.125rem;
+        }
+
+        .menu :global(.menu-item-desc) {
+          display: block;
+          font-size: 0.75rem;
+          line-height: 1.4;
+          color: var(--grey-500);
         }
 
         .nav :global(.nav-link) {
@@ -428,6 +638,28 @@ export default function Header() {
           flex-direction: column;
           justify-content: space-between;
           overflow-y: auto;
+        }
+
+        .mobile-group {
+          opacity: 0;
+          transform: translateY(8px);
+          animation: linkIn var(--dur) var(--ease) forwards;
+          animation-delay: calc(var(--i) * 45ms + 60ms);
+        }
+
+        .mobile-group-label {
+          display: block;
+          padding: var(--space-lg) 0 var(--space-sm);
+          font-family: var(--font-mono);
+          font-size: 0.6875rem;
+          letter-spacing: 0.12em;
+          text-transform: uppercase;
+          color: var(--grey-500);
+        }
+
+        .mobile-group :global(.mobile-link) {
+          font-size: 1.0625rem;
+          padding: 0.75rem 0;
         }
 
         .mobile-panel :global(.mobile-link) {

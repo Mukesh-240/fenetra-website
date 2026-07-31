@@ -4,6 +4,8 @@ import { useState } from 'react';
 import Link from 'next/link';
 import { Phone, Mail, Clock, MapPin } from 'lucide-react';
 
+const FORM_ENDPOINT = 'https://formspree.io/f/xvgndpeb';
+
 /* Locality lines only — the full postal addresses live in the sidebar card, so
    repeating them at the foot of the same page reads as padding. The map links
    are the client's own short links, not a geocode we guessed. */
@@ -32,20 +34,49 @@ export default function ContactPage() {
   const [quoteStatus, setQuoteStatus] = useState(null);
   const [generalStatus, setGeneralStatus] = useState(null);
 
-  const handleQuoteSubmit = async (e) => {
+  /* Both forms post to the same endpoint, distinguished by `type`.
+
+     The general enquiry form previously did console.log(...) and then set its
+     status to 'success' — so every message sent through it was written to the
+     visitor's own browser console and discarded, while telling them it had
+     been sent. Enquiries were being lost silently.
+
+     A network throw also has to be caught: fetch rejects on network failure,
+     and the unhandled rejection left the quote form stuck with no feedback. */
+  const submitTo = async (payload, setStatus, reset) => {
+    setStatus('sending');
+    try {
+      const response = await fetch(FORM_ENDPOINT, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+        body: JSON.stringify(payload),
+      });
+
+      if (!response.ok) {
+        setStatus('error');
+        return;
+      }
+
+      setStatus('success');
+      reset();
+      setTimeout(() => setStatus(null), 6000);
+    } catch {
+      setStatus('error');
+    }
+  };
+
+  const handleQuoteSubmit = (e) => {
     e.preventDefault();
-    const response = await fetch('https://formspree.io/f/xvgndpeb', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ...quoteForm, type: 'quote_request' }) }); if (!response.ok) { setQuoteStatus('error'); return; }
-    setQuoteStatus('success');
-    setQuoteForm({name: '', company: '', email: '', phone: '', product: '', quantity: '', message: ''});
-    setTimeout(() => setQuoteStatus(null), 5000);
+    submitTo({ ...quoteForm, type: 'quote_request' }, setQuoteStatus, () =>
+      setQuoteForm({ name: '', company: '', email: '', phone: '', product: '', quantity: '', message: '' })
+    );
   };
 
   const handleGeneralSubmit = (e) => {
     e.preventDefault();
-    console.log('General Enquiry:', generalForm);
-    setGeneralStatus('success');
-    setGeneralForm({name: '', email: '', phone: '', message: ''});
-    setTimeout(() => setGeneralStatus(null), 5000);
+    submitTo({ ...generalForm, type: 'general_enquiry' }, setGeneralStatus, () =>
+      setGeneralForm({ name: '', email: '', phone: '', message: '' })
+    );
   };
 
   return (
@@ -66,8 +97,19 @@ export default function ContactPage() {
               <h2>Request a Quotation</h2>
               <p className="form-desc">Fill out the details below and our sales team will get back to you with a competitive quote.</p>
               
+              {/* The error branch previously did not exist: the handler set
+                  'error' and nothing rendered it, so a failed send looked
+                  identical to no send at all. */}
               {quoteStatus === 'success' && (
-                <div className="toast success">Your quote request has been sent successfully!</div>
+                <div className="toast success" role="status">
+                  Your quote request has been sent. We will come back with pricing and availability.
+                </div>
+              )}
+              {quoteStatus === 'error' && (
+                <div className="toast error" role="alert">
+                  That did not send. Please email <a href="mailto:info@fenetra.in">info@fenetra.in</a>{' '}
+                  or call +91 95663 26131 and we will pick it up directly.
+                </div>
               )}
 
               <form onSubmit={handleQuoteSubmit} className="contact-form">
@@ -118,7 +160,9 @@ export default function ContactPage() {
                   <textarea rows="4" value={quoteForm.message} onChange={(e) => setQuoteForm({...quoteForm, message: e.target.value})}></textarea>
                 </div>
 
-                <button type="submit" className="btn btn--primary btn-block">Submit Request</button>
+                <button type="submit" className="btn btn--primary btn-block" disabled={quoteStatus === 'sending'}>
+                  {quoteStatus === 'sending' ? 'Sending…' : 'Submit Request'}
+                </button>
               </form>
             </div>
 
@@ -180,7 +224,13 @@ export default function ContactPage() {
             <p>Have a question not related to a quotation? Use this form.</p>
             
             {generalStatus === 'success' && (
-              <div className="toast success">Message sent successfully!</div>
+              <div className="toast success" role="status">Message sent. We will reply shortly.</div>
+            )}
+            {generalStatus === 'error' && (
+              <div className="toast error" role="alert">
+                That did not send. Please email <a href="mailto:info@fenetra.in">info@fenetra.in</a>{' '}
+                or call +91 95663 26131 and we will pick it up directly.
+              </div>
             )}
 
             <form onSubmit={handleGeneralSubmit} className="contact-form">
@@ -202,7 +252,9 @@ export default function ContactPage() {
                 <label>Message</label>
                 <textarea rows="4" required value={generalForm.message} onChange={(e) => setGeneralForm({...generalForm, message: e.target.value})}></textarea>
               </div>
-              <button type="submit" className="btn btn--primary">Send Message</button>
+              <button type="submit" className="btn btn--primary" disabled={generalStatus === 'sending'}>
+                {generalStatus === 'sending' ? 'Sending…' : 'Send Message'}
+              </button>
             </form>
           </div>
         </div>
@@ -335,6 +387,13 @@ export default function ContactPage() {
           color: #065f46;
           border: 1px solid #10b981;
         }
+        .toast.error {
+          background-color: #fdf1e7;
+          color: #8a4b12;
+          border: 1px solid #d98b45;
+        }
+        .toast.error a { color: inherit; text-decoration: underline; }
+        button[disabled] { opacity: 0.6; cursor: not-allowed; }
 
         /* Info Cards */
         .info-container {

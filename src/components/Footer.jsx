@@ -13,7 +13,11 @@ const EMAIL = 'info@fenetra.in';
 const COMPANY_LINKS = [
   { href: '/about', label: 'About Us' },
   { href: '/quality', label: 'Quality Standards' },
+  { href: '/logistics', label: 'Logistics & Delivery' },
   { href: '/industries', label: 'Industries Served' },
+  { href: '/clients', label: 'Clients' },
+  { href: '/suppliers', label: 'Suppliers' },
+  { href: '/locations', label: 'Locations' },
   { href: '/blog', label: 'Insights' },
   { href: '/contact', label: 'Contact' },
 ];
@@ -21,11 +25,14 @@ const COMPANY_LINKS = [
 /* Mirrors src/data/products.js so the footer never advertises a grade that
    has no page behind it. */
 const PRODUCT_LINKS = [
+  { href: '/products', label: 'All Grades' },
+  { href: '/compare', label: 'Compare Grades' },
   { href: '/products/pp', label: 'PP — Polypropylene' },
   { href: '/products/ppcp', label: 'PPCP — PP Copolymer' },
   { href: '/products/abs-pc', label: 'ABS & PC' },
   { href: '/products/pp-b120ma', label: 'PP-B120MA' },
   { href: '/products/rp-ppcp', label: 'RP-PPCP — Reprocessed' },
+  { href: '/reprocessing', label: 'About Reprocessing' },
 ];
 
 export default function Footer() {
@@ -105,7 +112,11 @@ export default function Footer() {
         </div>
 
         <div className="bottom">
-          <p>© {new Date().getFullYear()} Fenetra Industries. All rights reserved.</p>
+          <p>
+            © {new Date().getFullYear()} Fenetra Industries. All rights reserved.
+            {' · '}
+            <Link href="/privacy" className="legal-link">Privacy Policy</Link>
+          </p>
           <p className="bottom-note">
             Specifications are typical values and are not a guarantee of
             performance. Request a datasheet for batch-specific figures.
@@ -287,6 +298,20 @@ export default function Footer() {
 
         .bottom p {
           margin: 0;
+        }
+
+        /* next/link, so it needs :global() off a hashed ancestor — a bare
+           .legal-link rule would compile to .legal-link.jsx-hash and match
+           nothing. */
+        .bottom :global(.legal-link) {
+          color: rgba(255, 255, 255, 0.7);
+          text-decoration: underline;
+          text-underline-offset: 2px;
+          transition: color var(--dur-fast) var(--ease);
+        }
+
+        .bottom :global(.legal-link:hover) {
+          color: var(--white);
         }
 
         /* Procurement readers look for this. Its absence is a credibility gap

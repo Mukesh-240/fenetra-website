@@ -91,6 +91,14 @@ export default function ScrollReveal() {
 
     window.addEventListener('scroll', onScroll, { passive: true });
 
+    /* Sweep once on mount as well as on scroll. A page can already be scrolled
+       past content at the moment the observer attaches — the browser restoring
+       a scroll position on refresh or back-navigation, or a jump to an #anchor.
+       Those elements never cross a threshold and never receive a scroll event
+       afterwards, so without this they stay invisible until the user happens to
+       scroll again. */
+    requestAnimationFrame(sweep);
+
     return () => {
       observer.disconnect();
       window.removeEventListener('scroll', onScroll);
