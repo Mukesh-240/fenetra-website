@@ -88,11 +88,21 @@ export default function Header() {
     return () => window.removeEventListener('scroll', onScroll);
   }, []);
 
-  // Route change closes the panel, otherwise it stays open over the new page.
-  useEffect(() => {
+  /* Route change closes both menus, otherwise they stay open over the new page.
+
+     Adjusted during render rather than in an effect. This is a state reset in
+     response to a value changing, not synchronisation with an external system,
+     and React documents this pattern for exactly that case. Doing it in an
+     effect schedules a second render pass after paint — the menu is briefly
+     painted open on the new route, and react-hooks/set-state-in-effect flags
+     the cascading render. */
+  const [lastPath, setLastPath] = useState(pathname);
+
+  if (lastPath !== pathname) {
+    setLastPath(pathname);
     setMobileMenuOpen(false);
     setOpenMenu(null);
-  }, [pathname]);
+  }
 
   // Escape closes an open dropdown, matching the mobile panel's behaviour.
   useEffect(() => {

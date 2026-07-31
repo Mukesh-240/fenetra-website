@@ -45,7 +45,7 @@ export default function Home() {
               <div className="vision-mission">
                 <div className="vm-block">
                   <h3>Our Vision</h3>
-                  <p>To be India's most reliable and customer-centric polymer distribution network.</p>
+                  <p>To be India&rsquo;s most reliable and customer-centric polymer distribution network.</p>
                 </div>
                 <div className="vm-block">
                   <h3>Our Mission</h3>
@@ -135,7 +135,7 @@ export default function Home() {
       <section className="supplier-strip section--white">
         <div className="container">
           <div className="trust-header text-center">
-            <div className="section-overline">TRUSTED BY INDIA'S LEADING MANUFACTURERS</div>
+            <div className="section-overline">TRUSTED BY INDIA&rsquo;S LEADING MANUFACTURERS</div>
             <h2>Our Supply Partners</h2>
           </div>
           <Marquee direction="left" pauseOnHover={true} speed={50} gradient={false} className="supplier-marquee">
@@ -174,7 +174,7 @@ export default function Home() {
         <div className="container">
           <div className="section-header text-center">
             <div className="section-overline">INDUSTRIES WE SERVE</div>
-            <h2>Powering India's Manufacturing</h2>
+            <h2>Powering India&rsquo;s Manufacturing</h2>
           </div>
           <div className="industry-grid">
             {industries.map((ind, i) => (
@@ -210,7 +210,7 @@ export default function Home() {
             <div className="col-text">
               <div className="iso-badge">ISO 9001:2015 CERTIFIED</div>
               <h2>Uncompromising Quality Standards</h2>
-              <p>We understand that raw material consistency is critical to your product's success. Our rigorous quality assurance protocol guarantees:</p>
+              <p>We understand that raw material consistency is critical to your product&rsquo;s success. Our rigorous quality assurance protocol guarantees:</p>
               <ul className="quality-list">
                 <li>Strict MFI consistency across all batches</li>
                 <li>Zero contamination guarantee for virgin grades</li>
