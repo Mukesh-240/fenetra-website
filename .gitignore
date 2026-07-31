@@ -45,8 +45,9 @@ next-env.d.ts
 # compressed in public/. The image masters (~4 MB total) ARE committed — they
 # are the only copies left after the JPEGs were converted to WebP.
 #
-# The 1080p video master is NOT, and must not be. It is ~49 MB, and git keeps
-# every blob in history forever, so committing it once makes every future clone
-# carry it permanently. Back that one file up outside the repo, or set up Git
-# LFS if it genuinely needs to be versioned.
+# The 1080p video master (~49 MB) was deleted on request, so the hero footage
+# can no longer be re-encoded from source — public/videos/hero-bg.mp4 (1.9 MB)
+# is now the only copy of it. This rule stays as a guard: git keeps every blob
+# in history forever, so a video dropped in here would burden every future
+# clone permanently. Use Git LFS if one ever genuinely needs versioning.
 assets-source/*.mp4
