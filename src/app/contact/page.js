@@ -4,6 +4,24 @@ import { useState } from 'react';
 import Link from 'next/link';
 import { Phone, Mail, Clock, MapPin } from 'lucide-react';
 
+/* Locality lines only — the full postal addresses live in the sidebar card, so
+   repeating them at the foot of the same page reads as padding. The map links
+   are the client's own short links, not a geocode we guessed. */
+const BRANCHES = [
+  {
+    role: 'Headquarters',
+    name: 'Branch 1',
+    where: 'Chennai–Bangalore Highway, Sriperumbudur',
+    maps: 'https://maps.app.goo.gl/ut2J4rckmFNXMJ9b6',
+  },
+  {
+    role: 'Warehouse & Distribution',
+    name: 'Branch 2',
+    where: 'Mannur Village, Sriperumbudur – 602105',
+    maps: 'https://maps.app.goo.gl/hBPH14qsYuFbr5ot9',
+  },
+];
+
 export default function ContactPage() {
   const [quoteForm, setQuoteForm] = useState({
     name: '', company: '', email: '', phone: '', product: '', quantity: '', message: ''
@@ -14,9 +32,9 @@ export default function ContactPage() {
   const [quoteStatus, setQuoteStatus] = useState(null);
   const [generalStatus, setGeneralStatus] = useState(null);
 
-  const handleQuoteSubmit = (e) => {
+  const handleQuoteSubmit = async (e) => {
     e.preventDefault();
-    console.log('Quote Request:', quoteForm);
+    const response = await fetch('https://formspree.io/f/xvgndpeb', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ...quoteForm, type: 'quote_request' }) }); if (!response.ok) { setQuoteStatus('error'); return; }
     setQuoteStatus('success');
     setQuoteForm({name: '', company: '', email: '', phone: '', product: '', quantity: '', message: ''});
     setTimeout(() => setQuoteStatus(null), 5000);
@@ -100,7 +118,7 @@ export default function ContactPage() {
                   <textarea rows="4" value={quoteForm.message} onChange={(e) => setQuoteForm({...quoteForm, message: e.target.value})}></textarea>
                 </div>
 
-                <button type="submit" className="btn btn-primary btn-block">Submit Request</button>
+                <button type="submit" className="btn btn--primary btn-block">Submit Request</button>
               </form>
             </div>
 
@@ -147,7 +165,7 @@ export default function ContactPage() {
               <div className="brochure-card">
                 <h3>Corporate Brochure</h3>
                 <p>Download our complete product catalog and company profile.</p>
-                <button className="btn btn-outline btn-block">Download PDF</button>
+                <button className="btn btn--secondary btn-block">Download PDF</button>
               </div>
             </div>
 
@@ -184,34 +202,52 @@ export default function ContactPage() {
                 <label>Message</label>
                 <textarea rows="4" required value={generalForm.message} onChange={(e) => setGeneralForm({...generalForm, message: e.target.value})}></textarea>
               </div>
-              <button type="submit" className="btn btn-primary">Send Message</button>
+              <button type="submit" className="btn btn--primary">Send Message</button>
             </form>
           </div>
         </div>
       </section>
 
-      <section className="maps-section bg-grey">
-        <div className="maps-grid">
-          <div className="map-container">
-            <h3 style={{ marginBottom: '1rem', color: 'var(--navy)' }}>Headquarters (Branch 1)</h3>
-            <div className="map-btn-container">
-              <a href="https://maps.app.goo.gl/ut2J4rckmFNXMJ9b6" target="_blank" rel="noopener noreferrer" className="btn btn-primary" style={{ display: 'inline-flex', alignItems: 'center', gap: '0.5rem' }}>
-                <MapPin size={20} /> View HQ on Google Maps
-              </a>
-            </div>
+      {/* This band used to be a 400px-tall grid sized for two map embeds that
+          are no longer here, so it rendered as a heading, a button, and a large
+          empty rectangle — with both children outside .container and therefore
+          flush to the viewport edge. It is now sized by its own content. */}
+      <section className="directions bg-grey">
+        <div className="container">
+          <div className="directions-head">
+            <span className="overline">Visit Us</span>
+            <h2>Two branches in Sriperumbudur</h2>
           </div>
-          <div className="map-container">
-            <h3 style={{ marginBottom: '1rem', color: 'var(--navy)' }}>Warehouse (Branch 2)</h3>
-            <div className="map-btn-container">
-              <a href="https://maps.app.goo.gl/hBPH14qsYuFbr5ot9" target="_blank" rel="noopener noreferrer" className="btn btn-primary" style={{ display: 'inline-flex', alignItems: 'center', gap: '0.5rem' }}>
-                <MapPin size={20} /> View Branch 2 on Google Maps
+
+          <div className="directions-grid">
+            {BRANCHES.map((b) => (
+              <a
+                key={b.name}
+                href={b.maps}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="branch"
+              >
+                <span className="branch-role">{b.role}</span>
+                <h3>{b.name}</h3>
+                <p className="branch-where">{b.where}</p>
+                <span className="branch-go">
+                  <MapPin size={17} strokeWidth={2} aria-hidden="true" />
+                  Get directions
+                </span>
               </a>
-            </div>
+            ))}
           </div>
         </div>
       </section>
 
-      <style>{`
+      {/* styled-jsx, not a plain style tag. The comment that used to sit here
+          claimed this was a Server Component — it is not, it has 'use client'
+          and holds two forms' worth of state, so styled-jsx works fine. As a
+          plain tag its bare "section", "label", "input", "select" and
+          "textarea" rules were global for as long as this page was mounted,
+          restyling form controls in any component rendered alongside it. */}
+      <style jsx>{`
         .page-hero {
           background-color: var(--navy);
           color: white;
@@ -350,7 +386,10 @@ export default function ContactPage() {
           line-height: 1.5;
           font-size: 0.95rem;
         }
-        .text-link {
+        /* next/link never receives the styled-jsx scoping class, so a bare
+           .text-link rule would compile to .text-link.jsx-hash and match
+           nothing. Reached through :global() off a hashed ancestor. */
+        .addresses :global(.text-link) {
           color: var(--cobalt);
           font-weight: 600;
           text-decoration: none;
@@ -361,18 +400,74 @@ export default function ContactPage() {
           line-height: 1.5;
         }
 
-        /* Maps Section */
-        .maps-section { padding: 0; }
-        .maps-grid {
+        /* Directions band */
+        .directions-head { margin-bottom: 40px; }
+        .overline {
+          display: block;
+          font-family: var(--font-mono);
+          font-size: 0.6875rem;
+          letter-spacing: 0.14em;
+          text-transform: uppercase;
+          color: var(--azure);
+          margin-bottom: 12px;
+        }
+        .directions-head h2 {
+          color: var(--navy);
+          font-size: clamp(1.6rem, 2.6vw, 2.1rem);
+          margin: 0;
+        }
+        .directions-grid {
           display: grid;
           grid-template-columns: 1fr 1fr;
-          height: 400px;
+          gap: 30px;
+        }
+        .branch {
+          display: block;
+          background: white;
+          border: 1px solid var(--coolgrey);
+          border-radius: 12px;
+          padding: 32px;
+          text-decoration: none;
+          transition: border-color 0.25s, box-shadow 0.25s, transform 0.25s;
+        }
+        .branch:hover {
+          border-color: rgba(11, 111, 191, 0.4);
+          box-shadow: 0 18px 40px rgba(10, 42, 78, 0.09);
+          transform: translateY(-2px);
+        }
+        .branch-role {
+          display: inline-block;
+          font-family: var(--font-mono);
+          font-size: 0.625rem;
+          letter-spacing: 0.12em;
+          text-transform: uppercase;
+          color: var(--grey-500);
+          margin-bottom: 10px;
+        }
+        .branch h3 {
+          color: var(--navy);
+          font-size: 1.5rem;
+          margin: 0 0 8px;
+        }
+        .branch-where {
+          color: var(--graphite);
+          font-size: 0.95rem;
+          line-height: 1.5;
+          margin: 0 0 20px;
+        }
+        .branch-go {
+          display: inline-flex;
+          align-items: center;
+          gap: 8px;
+          color: var(--cobalt);
+          font-weight: 600;
+          font-size: 0.9375rem;
         }
 
         @media (max-width: 992px) {
           .contact-grid { grid-template-columns: 1fr; }
           .form-row { flex-direction: column; gap: 20px; }
-          .maps-grid { grid-template-columns: 1fr; height: 600px; }
+          .directions-grid { grid-template-columns: 1fr; gap: 20px; }
         }
       `}</style>
     </>

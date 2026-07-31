@@ -12,7 +12,7 @@ export const products = [
     density: '0.90\u20130.91 g/cm\u00b3',
     hdt: '100\u2013110 \u00b0C',
     tensile: '32\u201338 MPa',
-    image: '/images/products/pp.jpg',
+    image: '/images/products/pp.webp',
     industries: ['Automotive', 'Consumer Goods', 'Packaging'],
     type: 'Virgin',
     suppliers: ['Reliance', 'Indian Oil Corporation']
@@ -30,7 +30,7 @@ export const products = [
     density: '1.04\u20131.20 g/cm\u00b3',
     hdt: '90\u2013130 \u00b0C',
     tensile: '40\u201365 MPa',
-    image: '/images/products/abs.jpg',
+    image: '/images/products/abs.webp',
     industries: ['Automotive', 'Consumer Goods'],
     type: 'Virgin',
     suppliers: ['Kingfa', 'LG Chem']
@@ -48,7 +48,7 @@ export const products = [
     density: '0.90\u20130.91 g/cm\u00b3',
     hdt: '85\u2013100 \u00b0C',
     tensile: '28\u201334 MPa',
-    image: '/images/products/ppcp.jpg',
+    image: '/images/products/ppcp.webp',
     industries: ['Packaging', 'Consumer Goods', 'Automotive'],
     type: 'Virgin',
     suppliers: ['Reliance', 'Indian Oil Corporation']
@@ -66,7 +66,7 @@ export const products = [
     density: '0.90\u20130.92 g/cm\u00b3',
     hdt: '80\u201395 \u00b0C',
     tensile: '24\u201330 MPa',
-    image: '/images/products/rp-ppcp.jpg',
+    image: '/images/products/rp-ppcp.webp',
     industries: ['Packaging', 'Consumer Goods'],
     type: 'Reprocessed',
     suppliers: ['Fenetra Industries (In-house)']
@@ -84,7 +84,7 @@ export const products = [
     density: '0.90\u20130.91 g/cm\u00b3',
     hdt: '90\u2013105 \u00b0C',
     tensile: '26\u201332 MPa',
-    image: '/images/products/pp.jpg',
+    image: '/images/products/pp.webp',
     industries: ['Automotive', 'Packaging', 'Consumer Goods'],
     type: 'Virgin',
     suppliers: ['Reliance']

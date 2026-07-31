@@ -1,18 +1,15 @@
-import { Montserrat, Plus_Jakarta_Sans, JetBrains_Mono } from 'next/font/google';
+import { Plus_Jakarta_Sans, JetBrains_Mono } from 'next/font/google';
 import './globals.css';
 import Header from '@/components/Header';
 import Footer from '@/components/Footer';
+import ScrollReveal from '@/components/ScrollReveal';
 
-const montserrat = Montserrat({
-  subsets: ['latin'],
-  weight: ['500', '600', '700'],
-  variable: '--font-display',
-  display: 'swap',
-});
-
+/* One grotesk, not two. Montserrat and Plus Jakarta were fighting for the
+   same job; Plus Jakarta now serves both display and body, which drops a
+   whole font family from the critical path and makes the type coherent. */
 const plusJakartaSans = Plus_Jakarta_Sans({
   subsets: ['latin'],
-  weight: ['400', '500', '600'],
+  weight: ['400', '500', '600', '700', '800'],
   variable: '--font-body',
   display: 'swap',
 });
@@ -25,6 +22,8 @@ const jetBrainsMono = JetBrains_Mono({
 });
 
 export const metadata = {
+  // Without this, Open Graph image URLs resolve relatively and break when shared.
+  metadataBase: new URL('https://fenetraindustries.com'),
   title: {
     default: 'Fenetra Industries — Premium Polymer & Plastic Raw Material Supplier',
     template: '%s | Fenetra Industries',
@@ -48,11 +47,13 @@ export const metadata = {
 
 export default function RootLayout({ children }) {
   return (
-    <html lang="en" className={`${montserrat.variable} ${plusJakartaSans.variable} ${jetBrainsMono.variable}`}>
+    <html lang="en" className={`${plusJakartaSans.variable} ${jetBrainsMono.variable}`}>
       <body>
+        <a href="#main" className="skip-link">Skip to main content</a>
         <Header />
-        <main>{children}</main>
+        <main id="main">{children}</main>
         <Footer />
+        <ScrollReveal />
       </body>
     </html>
   );

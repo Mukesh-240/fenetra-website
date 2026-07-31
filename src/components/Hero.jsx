@@ -1,7 +1,27 @@
-'use client';
-
 import Link from 'next/link';
-import { Award, MapPin, Clock } from 'lucide-react';
+import { ShieldCheck, Award, TrendingUp, ArrowRight } from 'lucide-react';
+
+/* Real values, lifted from src/data/products.js → slug 'pp-b120ma'.
+   The plate is a datasheet, so every figure on it has to be a real one. */
+const DATASHEET = {
+  grade: 'PP-B120MA',
+  source: 'Reliance',
+  rows: [
+    ['MFI', '20–30 g/10min'],
+    ['Density', '0.90–0.91 g/cm³'],
+    ['HDT', '90–105 °C'],
+    ['Tensile', '26–32 MPa'],
+    ['Type', 'Virgin'],
+  ],
+};
+
+/* Three, not six. Six equally-loud pills mean none of them get read, and
+   together they out-shout the one amber CTA. */
+const CREDENTIALS = [
+  { Icon: ShieldCheck, label: 'Reliance Authorized' },
+  { Icon: Award, label: 'ISO 9001:2015' },
+  { Icon: TrendingUp, label: '15+ Years · 500+ Clients' },
+];
 
 export default function Hero() {
   return (
@@ -13,278 +33,392 @@ export default function Hero() {
           loop
           muted
           playsInline
+          poster="/videos/hero-poster.jpg"
+          preload="metadata"
+          aria-hidden="true"
+          tabIndex={-1}
         >
           <source src="/videos/hero-bg.mp4" type="video/mp4" />
         </video>
-        <div className="hero-overlay"></div>
+        <div className="hero-overlay" />
+
         <div className="container hero-container">
           <div className="hero-content">
-            <div className="hero-overline animate-fade-up delay-1">RELIANCE AUTHORIZED DISTRIBUTOR</div>
-            <h1 className="animate-fade-up delay-2">
-              Premium Raw Material Supplier
-              <span>Plastic & Polymer Granules</span>
+            <div className="hero-overline" data-reveal="fade" style={{ '--i': 0 }}>
+              Reliance Authorized Distributor
+            </div>
+
+            <h1 data-reveal style={{ '--i': 1 }}>
+              Consistent polymer.
+              <span>Uninterrupted production.</span>
             </h1>
-            <p className="hero-tagline animate-fade-up delay-3">
-              Quality Polymers. Sustainable Solutions. Trusted Partnerships.
+
+            <p className="hero-tagline" data-reveal style={{ '--i': 2 }}>
+              Virgin and reprocessed PP, PPCP, ABS and PC — sourced direct from
+              Reliance and Indian Oil, verified for MFI and moisture before
+              dispatch, and delivered across India.
             </p>
-            <div className="hero-actions animate-fade-up delay-3">
-              <Link href="/contact" className="btn btn--amber btn--large">Request a Quotation</Link>
-              <a href="/Fenetra-Industries-Brochure.pdf" download className="btn btn--ghost btn--large">Download Brochure</a>
+
+            <div className="hero-actions" data-reveal style={{ '--i': 3 }}>
+              <Link href="/contact" className="btn btn--amber btn--large">
+                Request a Quotation
+              </Link>
+              <a
+                href="/Fenetra-Industries-Brochure.pdf"
+                download
+                className="btn btn--ghost btn--large"
+              >
+                Download Brochure
+              </a>
             </div>
-            <div className="trust-badges animate-fade-up delay-4">
-              <div className="badge">
-                <Award size={20} />
-                <span>ISO 9001:2015</span>
-              </div>
-              <div className="badge">
-                <MapPin size={20} />
-                <span>PAN India Delivery</span>
-              </div>
-              <div className="badge">
-                <Clock size={20} />
-                <span>Dispatch in 48 Hrs</span>
-              </div>
-            </div>
+
+            <ul className="credentials" data-reveal style={{ '--i': 4 }}>
+              {CREDENTIALS.map(({ Icon, label }) => (
+                <li key={label}>
+                  <Icon size={15} strokeWidth={2.25} aria-hidden="true" />
+                  {label}
+                </li>
+              ))}
+            </ul>
           </div>
-          <div className="hero-spec">
-            <div className="spec-plate animate-fade-up delay-5">
-              <div className="spec-row">
-                <span className="spec-label">GRADE</span>
-                <span className="spec-value">PP-B120MA</span>
+
+          <div className="hero-spec" data-reveal="right" style={{ '--i': 3 }}>
+            <div className="plate">
+              <div className="plate-head">
+                <span>Technical Data Sheet</span>
+                <span className="plate-source">{DATASHEET.source}</span>
               </div>
-              <div className="spec-divider"></div>
-              <div className="spec-row">
-                <span className="spec-label">MFI</span>
-                <span className="spec-value">20-30 g/10min</span>
+
+              <div className="plate-grade">
+                <span className="plate-grade-label">Grade</span>
+                <span className="plate-grade-value">{DATASHEET.grade}</span>
               </div>
-              <div className="spec-divider"></div>
-              <div className="spec-row">
-                <span className="spec-label">DENSITY</span>
-                <span className="spec-value">0.90-0.91 g/cm³</span>
-              </div>
-              <div className="spec-divider"></div>
-              <div className="spec-row">
-                <span className="spec-label">TYPE</span>
-                <span className="spec-value">Virgin</span>
-              </div>
-              <div className="spec-divider"></div>
-              <div className="spec-row">
-                <span className="spec-label">APPLICATION</span>
-                <span className="spec-value">Injection Moulding</span>
-              </div>
+
+              <dl className="plate-rows">
+                {DATASHEET.rows.map(([label, value]) => (
+                  <div className="plate-row" key={label}>
+                    <dt>{label}</dt>
+                    <dd>{value}</dd>
+                  </div>
+                ))}
+              </dl>
+
+              <Link href="/products/pp-b120ma" className="plate-link">
+                Full specification
+                <ArrowRight size={15} strokeWidth={2.25} aria-hidden="true" />
+              </Link>
             </div>
           </div>
         </div>
       </section>
 
       <style jsx>{`
-        /* Hero Section */
         .hero {
-          background: var(--navy);
-          color: white;
-          padding: 5rem 0 4rem;
           position: relative;
           overflow: hidden;
-          min-height: 600px;
           display: flex;
           align-items: center;
+          min-height: min(88vh, 780px);
+          padding: var(--space-3xl) 0;
+          color: var(--white);
+          background: var(--navy-deep) url('/videos/hero-poster.jpg') center / cover
+            no-repeat;
         }
+
         .hero-video-bg {
           position: absolute;
-          top: 50%;
-          left: 50%;
-          min-width: 100%;
-          min-height: 100%;
-          width: auto;
-          height: auto;
-          transform: translateX(-50%) translateY(-50%);
-          z-index: 0;
-          object-fit: cover;
-        }
-        .hero-overlay {
-          position: absolute;
-          top: 0;
-          left: 0;
+          inset: 0;
           width: 100%;
           height: 100%;
-          background: rgba(11, 36, 64, 0.65);
-          z-index: 1;
+          object-fit: cover;
+          z-index: 0;
         }
-        .hero .hero-container {
+
+        /* Two stops rather than a flat wash: the copy side sits darker so the
+           text holds contrast, and the video stays legible on the right. */
+        .hero-overlay {
+          position: absolute;
+          inset: 0;
+          z-index: 1;
+          background: linear-gradient(
+            100deg,
+            rgba(6, 17, 34, 0.94) 0%,
+            rgba(6, 17, 34, 0.82) 45%,
+            rgba(6, 17, 34, 0.66) 100%
+          );
+        }
+
+        .hero-container {
           position: relative;
           z-index: 2;
           display: grid;
-          grid-template-columns: 1.15fr 0.85fr;
+          grid-template-columns: 1.25fr 0.75fr;
           gap: var(--space-3xl);
           align-items: center;
         }
-        .hero::before {
-          content: '';
-          position: absolute;
-          top: 20%;
-          right: 10%;
-          width: 300px;
-          height: 300px;
-          background: radial-gradient(circle, rgba(59,130,246,0.08) 0%, transparent 70%);
-          border-radius: 50%;
-          filter: blur(40px);
-          animation: float 8s ease-in-out infinite;
-          will-change: transform;
-          pointer-events: none;
-        }
-        .hero::after {
-          content: '';
-          position: absolute;
-          top: 60%;
-          left: 5%;
-          width: 200px;
-          height: 200px;
-          background: radial-gradient(circle, rgba(59,130,246,0.06) 0%, transparent 70%);
-          border-radius: 50%;
-          filter: blur(40px);
-          animation: float 10s ease-in-out infinite;
-          animation-delay: 1s;
-          will-change: transform;
-          pointer-events: none;
-          z-index: 0;
-        }
-        @keyframes float {
-          0%, 100% { transform: translateY(0px); }
-          50% { transform: translateY(-20px); }
-        }
+
+        /* ---- Copy ---- */
         .hero-overline {
-          font-family: var(--font-mono);
-          font-size: 0.75rem;
-          text-transform: uppercase;
-          letter-spacing: 0.12em;
-          color: var(--amber);
-          margin-bottom: 1.5rem;
           display: flex;
           align-items: center;
           gap: 0.75rem;
-        }
-        .hero-overline::before {
-          content: '';
-          width: 32px;
-          height: 2px;
-          background: var(--amber);
-        }
-        .hero h1 {
-          font-size: clamp(2.5rem, 5.5vw, 4.5rem);
-          margin-bottom: 1.5rem;
-          color: white;
-          line-height: 1.1;
-          letter-spacing: -0.02em;
-        }
-        .hero h1 span {
-          color: var(--cobalt);
-          display: block;
-          margin-top: 0.5rem;
-        }
-        .hero-tagline {
-          font-size: 1.125rem;
-          color: rgba(255,255,255,0.8);
-          margin-bottom: 2.5rem;
-          max-width: 58ch;
-          line-height: 1.7;
-        }
-        .hero-actions {
-          display: flex;
-          gap: 1rem;
-          flex-wrap: wrap;
-          margin-bottom: 2rem;
-        }
-        .hero .btn--amber,
-        .hero .btn--ghost {
-          border-radius: var(--radius-xl);
-          transition: all 0.3s ease;
-        }
-        .hero .btn--amber:hover {
-          transform: translateY(-3px);
-          box-shadow: 0 12px 24px rgba(245, 158, 11, 0.3);
-        }
-        .hero .btn--ghost:hover {
-          transform: translateY(-3px);
-          box-shadow: 0 12px 24px rgba(30, 111, 217, 0.2);
-        }
-        .hero .btn--amber:focus-visible,
-        .hero .btn--ghost:focus-visible {
-          outline: 2px solid transparent;
-          box-shadow: inset 0 0 0 2px var(--amber);
+          font-family: var(--font-mono);
+          font-size: 0.75rem;
+          font-weight: 500;
+          letter-spacing: 0.14em;
+          text-transform: uppercase;
+          color: var(--azure);
+          margin-bottom: var(--space-lg);
         }
 
-        /* Trust Badges */
-        .trust-badges {
+        .hero-overline::before {
+          content: '';
+          width: 28px;
+          height: 1px;
+          background: var(--azure);
+        }
+
+        /* 52px at the top end, weight 700. The previous 80px/800 was shouting
+           at a reader who has not yet been told anything. */
+        .hero h1 {
+          font-size: clamp(2.25rem, 4.2vw, 3.25rem);
+          font-weight: 700;
+          line-height: 1.08;
+          letter-spacing: -0.028em;
+          color: var(--white);
+          margin-bottom: var(--space-lg);
+        }
+
+        .hero h1 span {
+          display: block;
+          color: var(--azure);
+        }
+
+        .hero-tagline {
+          font-size: 1.0625rem;
+          line-height: 1.65;
+          color: rgba(255, 255, 255, 0.72);
+          max-width: 54ch;
+          margin-bottom: var(--space-xl);
+        }
+
+        .hero-actions {
           display: flex;
           flex-wrap: wrap;
           gap: var(--space-md);
-          margin-top: var(--space-2xl);
-        }
-        .badge {
-          display: flex;
           align-items: center;
-          gap: var(--space-sm);
-          font-size: 0.875rem;
-          color: var(--grey-600);
-          background: rgba(255,255,255,0.95);
-          padding: 0.75rem 1.25rem;
-          border-radius: var(--radius-xl);
-          box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+          margin-bottom: var(--space-xl);
         }
-        .badge svg {
-          color: var(--amber);
+
+        /* 1px lift. scale() on hover is a consumer-app tell and it resamples
+           the text every frame. */
+        .hero-actions :global(.btn) {
+          transition:
+            background var(--dur-fast) var(--ease),
+            border-color var(--dur-fast) var(--ease),
+            transform var(--dur-fast) var(--ease);
+        }
+
+        .hero-actions :global(.btn:hover) {
+          transform: translateY(-1px);
+        }
+
+        .hero-actions :global(.btn:active) {
+          transform: translateY(0);
+        }
+
+        /* ---- Credentials ----
+           Hairline outlines on the dark surface, not solid white pills. They
+           are proof, so they read quietly and let the CTA stay the only
+           bright object in the frame. */
+        .credentials {
+          display: flex;
+          flex-wrap: wrap;
+          gap: 0.625rem;
+          list-style: none;
+          padding: 0;
+          margin: 0;
+        }
+
+        .credentials li {
+          display: inline-flex;
+          align-items: center;
+          gap: 0.5rem;
+          padding: 0.5rem 0.875rem;
+          border: 1px solid rgba(255, 255, 255, 0.16);
+          border-radius: var(--radius);
+          background: rgba(255, 255, 255, 0.04);
+          font-family: var(--font-mono);
+          font-size: 0.75rem;
+          letter-spacing: 0.03em;
+          color: rgba(255, 255, 255, 0.82);
+          white-space: nowrap;
+        }
+
+        .credentials :global(svg) {
+          color: var(--azure);
           flex-shrink: 0;
         }
 
-        /* Spec Plate */
-        .spec-plate {
-          background: rgba(255,255,255,0.08);
-          border: 1px solid rgba(59, 130, 246, 0.2);
-          border-radius: var(--radius-2xl);
-          padding: 2rem;
-          backdrop-filter: blur(18px);
-          box-shadow: var(--shadow-xl);
+        /* ---- Datasheet plate ----
+           Reads as a document, not a glass widget: opaque surface, a printed
+           header strip, mono figures, hairline rules between rows. */
+        .plate {
+          background: rgba(4, 12, 24, 0.72);
+          border: 1px solid rgba(11, 111, 191, 0.32);
+          border-radius: var(--radius);
+          backdrop-filter: blur(12px);
+          -webkit-backdrop-filter: blur(12px);
+          box-shadow: 0 24px 48px rgba(0, 0, 0, 0.32);
+          overflow: hidden;
         }
-        .spec-row {
+
+        .plate-head {
           display: flex;
           justify-content: space-between;
-          padding: 0.75rem 0;
+          align-items: center;
+          gap: var(--space-md);
+          padding: 0.75rem 1.25rem;
+          background: rgba(11, 111, 191, 0.16);
+          border-bottom: 1px solid rgba(11, 111, 191, 0.32);
           font-family: var(--font-mono);
-          font-size: 0.875rem;
+          font-size: 0.6875rem;
+          font-weight: 500;
+          letter-spacing: 0.12em;
+          text-transform: uppercase;
+          color: rgba(255, 255, 255, 0.72);
         }
-        .spec-label { color: rgba(255,255,255,0.6); }
-        .spec-value { color: white; font-weight: 500; text-align: right; }
-        .spec-divider { height: 1px; background: rgba(255,255,255,0.15); }
 
-        /* Responsive */
-        @media (max-width: 768px) {
-          .hero .hero-container {
+        .plate-source {
+          color: var(--azure);
+        }
+
+        .plate-grade {
+          padding: 1.25rem 1.25rem 1rem;
+          border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .plate-grade-label {
+          display: block;
+          font-family: var(--font-mono);
+          font-size: 0.6875rem;
+          letter-spacing: 0.12em;
+          text-transform: uppercase;
+          color: rgba(255, 255, 255, 0.5);
+          margin-bottom: 0.25rem;
+        }
+
+        .plate-grade-value {
+          display: block;
+          font-family: var(--font-mono);
+          font-size: 1.375rem;
+          font-weight: 500;
+          letter-spacing: -0.01em;
+          color: var(--white);
+        }
+
+        .plate-rows {
+          margin: 0;
+          padding: 0.5rem 1.25rem;
+        }
+
+        .plate-row {
+          display: flex;
+          justify-content: space-between;
+          align-items: baseline;
+          gap: var(--space-md);
+          padding: 0.5625rem 0;
+          font-family: var(--font-mono);
+          font-size: 0.8125rem;
+        }
+
+        .plate-row + .plate-row {
+          border-top: 1px solid rgba(255, 255, 255, 0.07);
+        }
+
+        .plate-row dt {
+          color: rgba(255, 255, 255, 0.5);
+          font-size: 0.6875rem;
+          letter-spacing: 0.1em;
+          text-transform: uppercase;
+        }
+
+        .plate-row dd {
+          margin: 0;
+          color: rgba(255, 255, 255, 0.92);
+          text-align: right;
+          /* Figures line up column-wise the way they do on a printed sheet. */
+          font-variant-numeric: tabular-nums;
+        }
+
+        /* :global() because .plate-link is a next/link — styled-jsx does not
+           stamp its scoping class onto components, only plain DOM elements,
+           so a bare .plate-link rule would compile to a selector that matches
+           nothing. Hung off .plate, so it stays scoped to this component. */
+        .plate :global(.plate-link) {
+          display: flex;
+          align-items: center;
+          justify-content: space-between;
+          gap: var(--space-sm);
+          padding: 0.875rem 1.25rem;
+          border-top: 1px solid rgba(255, 255, 255, 0.1);
+          background: rgba(255, 255, 255, 0.03);
+          font-size: 0.8125rem;
+          font-weight: 600;
+          color: var(--azure);
+          transition: background var(--dur-fast) var(--ease);
+        }
+
+        .plate :global(.plate-link:hover) {
+          background: rgba(11, 111, 191, 0.14);
+          color: var(--white);
+        }
+
+        .plate :global(.plate-link svg) {
+          transition: transform var(--dur-fast) var(--ease);
+        }
+
+        .plate :global(.plate-link:hover svg) {
+          transform: translateX(3px);
+        }
+
+        /* ---- Responsive ---- */
+        @media (max-width: 900px) {
+          .hero {
+            min-height: 0;
+          }
+
+          .hero-container {
             grid-template-columns: 1fr;
-            gap: 3rem;
+            gap: var(--space-2xl);
           }
-          .hero-content { text-align: center; }
-          .hero-overline { justify-content: center; }
-          .hero-actions { justify-content: center; }
-          .trust-badges { justify-content: center; }
-          .spec-plate { max-width: 500px; margin: 0 auto; }
-          .hero h1 { font-size: 3rem; }
+
+          .hero-overlay {
+            background: rgba(6, 17, 34, 0.88);
+          }
+
+          .plate {
+            max-width: 460px;
+          }
         }
 
-        @media (max-width: 480px) {
-          .trust-badges {
+        @media (max-width: 560px) {
+          .hero-actions {
             flex-direction: column;
-            gap: var(--space-md);
-          }
-          .badge {
+            align-items: stretch;
             width: 100%;
-            justify-content: flex-start;
+          }
+
+          .credentials li {
+            white-space: normal;
           }
         }
 
         @media (prefers-reduced-motion: reduce) {
-          .hero::before,
-          .hero::after {
-            animation: none;
+          /* The moving video is the real motion problem. Hiding it falls back
+             to the poster already painted on .hero. */
+          .hero-video-bg {
+            display: none;
           }
         }
       `}</style>

@@ -1,14 +1,28 @@
 :root {
-  --navy: #0B2440;
-  --navy-80: rgba(11,36,64,0.8);
-  --navy-90: rgba(11,36,64,0.9);
-  --navy-deep: #061122;
-  --graphite: #2A2F36;
-  --cobalt: #1E6FD9;
-  --cobalt-dark: #1859B0;
-  --cobalt-light: #E8F1FC;
+  /* ---- Brand, derived from the logo mark ----
+     The logo is an azure->navy gradient tile set with a graphite wordmark.
+     There is no gold in the mark, so amber is NOT a brand colour here:
+     it is reserved exclusively for the primary CTA (Von Restorff). */
+  --azure: #0B6FBF;
+  --azure-dark: #095A9B;
+  --azure-light: #E7F1FA;
+
+  --navy: #0A2A4E;
+  --navy-80: rgba(10,42,78,0.8);
+  --navy-90: rgba(10,42,78,0.9);
+  --navy-deep: #061626;
+  --graphite: #3A4149;
+
+  /* Alias: 20 pages already reference --cobalt. Pointing it at the real
+     brand azure re-colours the whole site without touching those files. */
+  --cobalt: #0B6FBF;
+  --cobalt-dark: #095A9B;
+  --cobalt-light: #E7F1FA;
+
+  /* CTA only. Never for borders, dividers, stat numbers or icons. */
   --amber: #C9922E;
   --amber-dark: #A87824;
+
   --offwhite: #F6F8FA;
   --coolgrey: #E4E8EC;
   --white: #FFFFFF;
@@ -18,6 +32,7 @@
   --grey-400: #9CA3AF;
   --grey-500: #6B7280;
   --grey-600: #374151;
+  --grey-700: #1F2937;
 
   --space-xs: 0.25rem;
   --space-sm: 0.5rem;
@@ -26,6 +41,14 @@
   --space-xl: 2rem;
   --space-2xl: 3rem;
   --space-3xl: 5rem;
+  --space-4xl: 8rem;
+
+  /* Section rhythm. 80px reads as mid-tier SaaS; enterprise breathes at 128px. */
+  --section-y: clamp(4.5rem, 9vw, 8rem);
+
+  /* Montserrat was retired in favour of a single grotesk. Everything that
+     still asks for --font-display now resolves to the same family. */
+  --font-display: var(--font-body);
 
   --max-width: 1280px;
   --radius: 8px;
@@ -36,14 +59,26 @@
   --transition: all 0.3s ease;
   --transition-fast: all 0.15s ease;
 
-  --shadow-sm: 0 1px 3px rgba(0,0,0,0.08);
+  /* ---- Motion ----
+     One decelerating curve used everywhere: things arrive quickly and
+     settle softly. Only transform/opacity are ever animated, so every
+     effect stays on the compositor and never triggers layout. */
+  --ease: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-inout: cubic-bezier(0.65, 0, 0.35, 1);
+  --dur-fast: 160ms;
+  --dur: 260ms;
+  --dur-slow: 640ms;
+
+  --shadow-sm: 0 1px 2px rgba(0,0,0,0.05);
   --shadow-md: 0 4px 12px rgba(0,0,0,0.1);
-  --shadow-lg: 0 12px 24px rgba(0,0,0,0.12);
-  --shadow-xl: 0 20px 40px rgba(0,0,0,0.15);
+  --shadow-lg: 0 12px 24px rgba(0,0,0,0.15);
+  --shadow-xl: 0 20px 40px rgba(0,0,0,0.2);
 
   --hero-overlay: rgba(6,17,34,.72);
-  --header-h: 90px;
-  --header-h-scrolled: 68px;
+  /* Must match Header.jsx, or anchored jumps land under the sticky bar.
+     36px utility rail + 72px main bar; the rail collapses on scroll. */
+  --header-h: 108px;
+  --header-h-scrolled: 62px;
 }
 
 *, *::before, *::after {
@@ -91,6 +126,40 @@ ul, ol {
 button {
   cursor: pointer;
   font-family: inherit;
+}
+
+/* ---- Focus ----
+   The site previously had no visible focus ring anywhere (WCAG 2.4.7 fail).
+   One ring for every interactive element, offset so it reads on any surface. */
+:where(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
+  outline: 2px solid var(--azure);
+  outline-offset: 3px;
+  border-radius: 2px;
+}
+
+/* On navy/video surfaces azure lacks contrast, so the ring goes white. */
+.section--dark :where(a, button, input, select, textarea, [tabindex]):focus-visible,
+.hero :where(a, button, [tabindex]):focus-visible,
+.cta-band :where(a, button, [tabindex]):focus-visible {
+  outline-color: var(--white);
+}
+
+/* Keyboard users must be able to jump the nav. */
+.skip-link {
+  position: absolute;
+  left: -9999px;
+  top: 0;
+  z-index: 2000;
+  padding: 0.75rem 1.25rem;
+  background: var(--navy);
+  color: var(--white);
+  font-weight: 600;
+  border-radius: 0 0 var(--radius) 0;
+}
+
+.skip-link:focus {
+  left: 0;
+  color: var(--white);
 }
 
 h1 {
@@ -618,11 +687,92 @@ p {
 .delay-4 { animation-delay: 0.4s; }
 .delay-5 { animation-delay: 0.5s; }
 
+/* ---- Scroll reveal ----
+   Elements are visible by default. The hidden state is scoped under
+   .js-reveal, which JS puts on <html> only once the observer is running,
+   so a JS failure degrades to plain visible content rather than a blank page.
+   Only opacity + translate are animated: both composite on the GPU. */
+.js-reveal [data-reveal] {
+  opacity: 0;
+  transform: translate3d(0, 20px, 0);
+  transition:
+    opacity var(--dur-slow) var(--ease),
+    transform var(--dur-slow) var(--ease);
+  transition-delay: calc(var(--i, 0) * 80ms);
+}
+
+.js-reveal [data-reveal='left']  { transform: translate3d(-24px, 0, 0); }
+.js-reveal [data-reveal='right'] { transform: translate3d(24px, 0, 0); }
+.js-reveal [data-reveal='scale'] { transform: scale(0.97); }
+.js-reveal [data-reveal='fade']  { transform: none; }
+
+/* ---- Additional gestures ----
+   All four animate only transform, opacity or clip-path, so they stay on the
+   compositor and never trigger layout. Deliberately few: a house style is a
+   small set of moves used consistently, not a catalogue. */
+
+/* 'text' — the line wipes up from under its own baseline instead of fading in
+   from nowhere. Uses clip-path rather than an overflow:hidden wrapper, so a
+   heading needs no extra element around it. */
+.js-reveal [data-reveal='text'] {
+  clip-path: inset(0 0 100% 0);
+  transform: translate3d(0, 12px, 0);
+  transition:
+    opacity var(--dur-slow) var(--ease),
+    transform var(--dur-slow) var(--ease),
+    clip-path var(--dur-slow) var(--ease);
+  transition-delay: calc(var(--i, 0) * 80ms);
+}
+.js-reveal [data-reveal='text'].is-visible { clip-path: inset(0 0 0 0); }
+
+/* 'rule' — a hairline draws itself left to right. For the divider under a
+   section head, where a fade would just look like a slow render. */
+.js-reveal [data-reveal='rule'] {
+  opacity: 1;
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform var(--dur-slow) var(--ease);
+  transition-delay: calc(var(--i, 0) * 80ms);
+}
+.js-reveal [data-reveal='rule'].is-visible { transform: scaleX(1); }
+
+/* 'lift' — a heavier rise for large plates and images, where 20px reads as
+   almost nothing against the size of the element. */
+.js-reveal [data-reveal='lift'] { transform: translate3d(0, 40px, 0); }
+
+/* 'img' — the picture settles out of a slight overscale. Needs a parent with
+   overflow:hidden, or the overscale spills. */
+.js-reveal [data-reveal='img'] {
+  transform: scale(1.06);
+  transition:
+    opacity var(--dur-slow) var(--ease),
+    transform 900ms var(--ease);
+}
+
+.js-reveal [data-reveal].is-visible {
+  opacity: 1;
+  transform: none;
+}
+
+/* will-change is only worth its memory cost while the element is armed;
+   dropping it after reveal releases the compositor layer. */
+.js-reveal [data-reveal]:not(.is-visible) {
+  will-change: opacity, transform;
+}
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
     animation-duration: 0.001ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+
+  /* Show reveal content outright rather than relying on the observer
+     firing, so nothing can be left stranded invisible. */
+  .js-reveal [data-reveal] {
+    opacity: 1 !important;
+    transform: none !important;
   }
 }
 

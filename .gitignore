@@ -39,3 +39,14 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# Source masters.
+# assets-source/ holds the uncompressed originals of everything that ships
+# compressed in public/. The image masters (~4 MB total) ARE committed — they
+# are the only copies left after the JPEGs were converted to WebP.
+#
+# The 1080p video master is NOT, and must not be. It is ~49 MB, and git keeps
+# every blob in history forever, so committing it once makes every future clone
+# carry it permanently. Back that one file up outside the repo, or set up Git
+# LFS if it genuinely needs to be versioned.
+assets-source/*.mp4

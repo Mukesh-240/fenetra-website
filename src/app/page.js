@@ -9,32 +9,25 @@ import { suppliers } from '@/data/suppliers';
 import { RefreshCw, CircleDollarSign, FlaskConical, Truck } from 'lucide-react';
 import Marquee from 'react-fast-marquee';
 import Hero from '@/components/Hero';
+import StatCounter from '@/components/StatCounter';
 
 export default function Home() {
   return (
     <>
       <Hero />
 
-      {/* SECTION 2: STATS STRIP */}
-      <section className="stats-strip section--dark">
+      {/* SECTION 2: STATS STRIP
+          Class is `stats-band`, not `stats-strip`: globals.css already defines
+          `.stats-strip { display: grid; grid-template-columns: repeat(4,1fr) }`
+          for a different markup shape, and that rule was landing on this
+          <section>, squeezing its .container into a quarter-width grid cell. */}
+      <section className="stats-band section--dark">
         <div className="container">
           <div className="stats-grid">
-            <div className="stat-block">
-              <div className="stat-number font-display" data-verify="true">8+</div>
-              <div className="stat-label">Years Experience</div>
-            </div>
-            <div className="stat-block">
-              <div className="stat-number font-display">200+</div>
-              <div className="stat-label">Clients Served</div>
-            </div>
-            <div className="stat-block">
-              <div className="stat-number font-display">5+</div>
-              <div className="stat-label">Product Grades</div>
-            </div>
-            <div className="stat-block">
-              <div className="stat-number font-display">98%</div>
-              <div className="stat-label">On-Time Delivery</div>
-            </div>
+            <StatCounter value={15} suffix="+" label="Years Experience" index={0} />
+            <StatCounter value={500} suffix="+" label="Industrial Clients" index={1} />
+            <StatCounter value={5} suffix="+" label="Polymer Grades" index={2} />
+            <StatCounter value={98} suffix="%" label="On-Time Delivery" index={3} />
           </div>
         </div>
       </section>
@@ -63,7 +56,7 @@ export default function Home() {
             </div>
             <div className="col-image">
               <div className="image-wrapper rounded-corner">
-                <Image src="/images/products/pp.jpg" alt="Polymer Pellets" width={600} height={400} className="rounded-image" />
+                <Image src="/images/products/pp.webp" alt="Polymer Pellets" width={600} height={400} className="rounded-image" />
               </div>
             </div>
           </div>
@@ -147,15 +140,13 @@ export default function Home() {
           </div>
           <Marquee direction="left" pauseOnHover={true} speed={50} gradient={false} className="supplier-marquee">
             {[...suppliers, ...suppliers].map((sup, idx) => (
+              /* The logo used to load from logo.clearbit.com at runtime and
+                 was hidden on error — so a rate-limit or an outage silently
+                 deleted the "Reliance authorized" proof, the single most
+                 valuable claim on the site. It also leaked every visitor's IP
+                 to a third party. Wordmark set in type until licensed marks
+                 are hosted locally. */
               <div key={`${sup.name}-${idx}`} className="supplier-marquee-card">
-                {sup.domain && (
-                  <img 
-                    src={`https://logo.clearbit.com/${sup.domain}`} 
-                    alt={`${sup.shortName} Logo`} 
-                    className="supplier-logo" 
-                    onError={(e) => { e.target.style.display = 'none'; }}
-                  />
-                )}
                 <div className="supplier-name">
                   {sup.name}
                   {sup.badge && <span className="supplier-badge">{sup.badge}</span>}
@@ -186,9 +177,17 @@ export default function Home() {
             <h2>Powering India's Manufacturing</h2>
           </div>
           <div className="industry-grid">
-            {industries.map(ind => (
-              <div className="industry-card" key={ind.slug}>
-                <div className="industry-icon">{ind.icon}</div>
+            {industries.map((ind, i) => (
+              <div className="industry-card" key={ind.slug} data-reveal style={{ '--i': i }}>
+                {/* Was {ind.icon} — a 🚗 emoji. In an industrial B2B context
+                    that is the loudest amateur signal on the page. industries.js
+                    already carries a line-icon `svgIcon` for each entry; it is
+                    static local data, never user input. */}
+                <div
+                  className="industry-icon"
+                  aria-hidden="true"
+                  dangerouslySetInnerHTML={{ __html: ind.svgIcon }}
+                />
                 <h3>{ind.name}</h3>
                 <p>{ind.description}</p>
                 <div className="recommended-grades">
@@ -222,7 +221,7 @@ export default function Home() {
             </div>
             <div className="col-image">
               <div className="image-wrapper rounded-corner">
-                <Image src="/images/quality/lab-equipment.jpg" alt="Quality Lab Equipment" width={600} height={500} className="rounded-image" />
+                <Image src="/images/quality/lab-equipment.webp" alt="Quality Lab Equipment" width={600} height={500} className="rounded-image" />
               </div>
             </div>
           </div>
@@ -286,50 +285,38 @@ export default function Home() {
         .section--dark h2 { color: white; }
         .mt-4 { margin-top: 1.5rem; }
 
-        /* Buttons & Links */
-        
-        .btn--large { padding: 1rem 2rem; font-size: 1.125rem; }
-        .btn--small { padding: 0.5rem 1rem; font-size: 0.875rem; }
-        .btn--amber { background: var(--amber); color: #fff; border: 1px solid var(--amber); }
-        .btn--amber:hover { background: #d97706; transform: translateY(-2px); box-shadow: 0 4px 12px rgba(245, 158, 11, 0.2); }
-        .btn--ghost { background: transparent; color: white; border: 1px solid rgba(255,255,255,0.3); }
-        .btn--ghost:hover { background: rgba(255,255,255,0.1); border-color: white; }
-        .btn--outline { background: transparent; color: var(--navy); border: 1px solid var(--navy); }
-        .btn--outline:hover { background: var(--navy); color: white; }
-        .btn--white { background: white; color: var(--cobalt); }
-        .btn--white:hover { background: #f8fafc; transform: translateY(-2px); box-shadow: 0 4px 12px rgba(0,0,0,0.1); }
-        
-        .link-arrow {
-          display: inline-block;
+        /* ---- Buttons & links ----
+           The whole .btn--* block that used to live here has been deleted. It
+           redefined every variant with different padding, a different amber
+           (#d97706 vs the brand --amber), and a 2px lift, so the homepage
+           rendered buttons that did not match the same classes anywhere else
+           on the site. globals.css is now the only definition.
+
+           .link-arrow needs :global() because it sits on a next/link, and
+           styled-jsx never stamps its scoping class onto a component — a bare
+           .link-arrow rule here compiles to a selector that matches nothing. */
+        .container :global(.link-arrow) {
+          display: inline-flex;
+          align-items: center;
+          gap: 0.375rem;
           color: var(--cobalt);
           font-weight: 600;
-          text-decoration: none;
+          font-size: 0.9375rem;
           margin-top: 1rem;
-          transition: color 0.2s ease;
+          transition: gap var(--dur-fast) var(--ease), color var(--dur-fast) var(--ease);
         }
-        .link-arrow:hover { color: var(--navy); }
 
+        .container :global(.link-arrow:hover) {
+          color: var(--navy);
+          gap: 0.625rem;
+        }
 
-        /* Section 2: Stats */
-        .stats-strip { padding: 3rem 0; }
+        /* Section 2: Stats. Figures and their type now live in StatCounter. */
+        .stats-band { padding: var(--space-2xl) 0; }
         .stats-grid {
           display: grid;
           grid-template-columns: repeat(4, 1fr);
-          gap: 2rem;
-          text-align: center;
-        }
-        .stat-number {
-          font-size: 3rem;
-          font-weight: 700;
-          color: var(--amber);
-          margin-bottom: 0.5rem;
-        }
-        .stat-label {
-          font-family: var(--font-mono);
-          font-size: 0.875rem;
-          color: rgba(255,255,255,0.7);
-          text-transform: uppercase;
-          letter-spacing: 0.05em;
+          gap: var(--space-lg);
         }
 
         /* Two Col Layouts */
@@ -487,8 +474,14 @@ export default function Home() {
           box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05);
         }
         .industry-icon {
-          font-size: 2.5rem;
+          width: 40px;
+          height: 40px;
           margin-bottom: 1.5rem;
+          color: var(--cobalt);
+        }
+        .industry-icon :global(svg) {
+          width: 100%;
+          height: 100%;
         }
         .industry-card h3 { font-size: 1.5rem; margin-bottom: 1rem; }
         .industry-card p { color: var(--grey-600); line-height: 1.6; margin-bottom: 1.5rem; }
@@ -549,11 +542,18 @@ export default function Home() {
         .blog-card h3 { font-size: 1.25rem; margin-bottom: 1rem; line-height: 1.4; color: var(--navy); }
         .blog-card p { color: var(--grey-600); font-size: 0.9375rem; margin-bottom: 1.5rem; line-height: 1.6; }
 
-        /* CTA Band */
+        /* CTA Band.
+           globals.css sets .cta-band .container to display:flex with
+           justify-content:space-between, for the split layout used on inner
+           pages. Here the band is centred, and that flex rule was spreading
+           the heading, subtitle and buttons apart into a half-empty row. */
         .cta-band {
           background: var(--cobalt);
           color: white;
-          padding: 6rem 0;
+          padding: var(--section-y) 0;
+        }
+        .cta-band .container {
+          display: block;
         }
         .cta-band h2 { color: white; margin-bottom: 1rem; font-size: 2.5rem; }
         .cta-subtitle { font-size: 1.25rem; color: rgba(255,255,255,0.9); margin-bottom: 3rem; }

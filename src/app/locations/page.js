@@ -1,4 +1,5 @@
 'use client';
+
 import { MapPin } from 'lucide-react';
 
 
@@ -70,8 +71,8 @@ export default function LocationsPage() {
           <h2>Ready to discuss your requirements?</h2>
           <p>Our team is available across both branches to assist you.</p>
           <div className="btn-group">
-            <a href="/contact" className="btn btn-primary">Contact Us</a>
-            <a href="/contact" className="btn btn-outline" style={{color: 'white', borderColor: 'white'}}>Request Quotation</a>
+            <a href="/contact" className="btn btn--amber">Contact Us</a>
+            <a href="/contact" className="btn btn--ghost">Request Quotation</a>
           </div>
         </div>
       </section>

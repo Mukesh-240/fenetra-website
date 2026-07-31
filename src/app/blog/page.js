@@ -1,242 +1,328 @@
 'use client';
 
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
+import { ArrowRight } from 'lucide-react';
 import { blogPosts, blogCategories } from '@/data/blog-posts';
+
+/* Dates in the data are ISO strings. Formatted once here so the cards and any
+   future listing agree, and so a raw 2024-12-15 never reaches the page. */
+const formatDate = (iso) =>
+  new Date(iso).toLocaleDateString('en-GB', {
+    day: 'numeric',
+    month: 'short',
+    year: 'numeric',
+  });
 
 export default function BlogPage() {
   const [activeCategory, setActiveCategory] = useState('All');
 
-  const filteredPosts = activeCategory === 'All'
-    ? blogPosts
-    : blogPosts.filter(post => post.category === activeCategory);
+  const posts = useMemo(
+    () =>
+      activeCategory === 'All'
+        ? blogPosts
+        : blogPosts.filter((post) => post.category === activeCategory),
+    [activeCategory]
+  );
 
   return (
-    <div className="blog-page">
-      <section className="hero">
+    <>
+      <section className="bl-hero">
         <div className="container">
-          <h1>Blog & Insights</h1>
-          <p className="subtitle">Industry updates, product guides, and sustainability insights from Fenetra Industries.</p>
+          <span className="bl-overline">Insights</span>
+          <h1>Notes from the warehouse floor.</h1>
+          <p className="bl-lede">
+            Product guides, sustainability notes and industry updates on virgin
+            and reprocessed polymer.
+          </p>
         </div>
       </section>
 
-      <section className="content">
+      <section className="bl-content">
         <div className="container">
-          <div className="filter-container">
-            {blogCategories.map(category => (
-              <button
-                key={category}
-                className={`filter-btn ${activeCategory === category ? 'active' : ''}`}
-                onClick={() => setActiveCategory(category)}
-              >
-                {category}
-              </button>
-            ))}
-          </div>
-
-          {filteredPosts.length > 0 ? (
-            <div className="post-grid">
-              {filteredPosts.map(post => (
-                <article key={post.slug} className="post-card">
-                  <Link href={`/blog/${post.slug}`}>
-                    <div className="image-wrapper">
-                      <Image
-                        src={post.image}
-                        alt={post.title}
-                        fill
-                        style={{ objectFit: 'cover' }}
-                      />
-                      <span className="category-tag">{post.category}</span>
-                    </div>
-                    <div className="post-content">
-                      <div className="meta">
-                        <span>{post.date}</span>
-                        <span>•</span>
-                        <span>{post.readTime}</span>
-                      </div>
-                      <h3>{post.title}</h3>
-                      <p>{post.excerpt}</p>
-                      <span className="read-more">Read More →</span>
-                    </div>
-                  </Link>
-                </article>
+          <div className="bl-toolbar">
+            <div className="bl-filters" role="group" aria-label="Filter by category">
+              {blogCategories.map((category) => (
+                <button
+                  key={category}
+                  type="button"
+                  className={activeCategory === category ? 'bl-chip is-on' : 'bl-chip'}
+                  aria-pressed={activeCategory === category}
+                  onClick={() => setActiveCategory(category)}
+                >
+                  {category}
+                </button>
               ))}
             </div>
+            <p className="bl-count" aria-live="polite">
+              {posts.length} {posts.length === 1 ? 'article' : 'articles'}
+            </p>
+          </div>
+
+          {posts.length > 0 ? (
+            /* Keyed on the category so the cards replay their entrance when the
+               set changes — the grid visibly re-forms instead of swapping. */
+            <ul className="bl-grid" key={activeCategory} role="list">
+              {posts.map((post, i) => (
+                <li key={post.slug} style={{ '--i': i }}>
+                  <Link href={`/blog/${post.slug}`} className="bl-card">
+                    <span className="bl-shot">
+                      <Image
+                        src={post.image}
+                        alt=""
+                        fill
+                        sizes="(max-width: 700px) 100vw, (max-width: 1100px) 50vw, 380px"
+                        className="bl-img"
+                      />
+                    </span>
+
+                    <span className="bl-body">
+                      <span className="bl-meta">
+                        <span className="bl-cat">{post.category}</span>
+                        <span aria-hidden="true">·</span>
+                        <time dateTime={post.date}>{formatDate(post.date)}</time>
+                        <span aria-hidden="true">·</span>
+                        <span>{post.readTime}</span>
+                      </span>
+
+                      <span className="bl-title">{post.title}</span>
+                      <span className="bl-excerpt">{post.excerpt}</span>
+
+                      <span className="bl-go">
+                        Read article
+                        <ArrowRight size={15} strokeWidth={2.25} aria-hidden="true" />
+                      </span>
+                    </span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
           ) : (
-            <div className="no-posts">
-              <p>No articles in this category yet.</p>
+            <div className="bl-empty">
+              <p>Nothing published in {activeCategory} yet.</p>
+              <button type="button" className="bl-chip" onClick={() => setActiveCategory('All')}>
+                Show all articles
+              </button>
             </div>
           )}
         </div>
       </section>
 
-      <style>{`
-        .blog-page {
-          min-height: 100vh;
+      <style jsx>{`
+        /* ---- Hero ---- */
+        .bl-hero {
+          background: linear-gradient(160deg, var(--navy) 0%, var(--navy-deep) 100%);
+          color: var(--white);
+          padding: var(--space-3xl) 0;
         }
-        
-        .hero {
-          background-color: var(--navy);
-          color: white;
-          padding: 80px 0;
-          text-align: center;
+        .bl-overline {
+          display: block;
+          font-family: var(--font-mono);
+          font-size: 0.6875rem;
+          letter-spacing: 0.14em;
+          text-transform: uppercase;
+          color: var(--azure);
+          margin-bottom: var(--space-md);
         }
-
-        .container {
-          max-width: 1200px;
-          margin: 0 auto;
-          padding: 0 20px;
+        .bl-hero h1 {
+          font-size: clamp(2rem, 4vw, 3rem);
+          font-weight: 700;
+          letter-spacing: -0.03em;
+          line-height: 1.1;
+          color: var(--white);
+          max-width: 20ch;
+          margin: 0 0 var(--space-lg);
         }
-
-        h1 {
-          font-size: 3rem;
-          margin-bottom: 20px;
-        }
-
-        .subtitle {
-          font-size: 1.25rem;
-          color: rgba(255, 255, 255, 0.8);
-          max-width: 600px;
-          margin: 0 auto;
-        }
-
-        .content {
-          padding: 80px 0;
-          background-color: var(--offwhite);
+        .bl-lede {
+          font-size: 1.0625rem;
+          line-height: 1.65;
+          color: rgba(255, 255, 255, 0.72);
+          max-width: 56ch;
+          margin: 0;
         }
 
-        .filter-container {
-          display: flex;
-          flex-wrap: wrap;
-          gap: 12px;
-          justify-content: center;
-          margin-bottom: 60px;
-        }
-
-        .filter-btn {
-          padding: 8px 24px;
-          border-radius: 99px;
-          border: 1px solid var(--coolgrey);
-          background: white;
-          color: var(--graphite);
-          font-weight: 500;
-          cursor: pointer;
-          transition: all 0.2s ease;
-        }
-
-        .filter-btn:hover {
+        /* ---- Toolbar ----
+           Same chip as the products list, so a filter looks like a filter
+           everywhere on the site. The previous version hardcoded #0056b3, a
+           blue that appears nowhere else. */
+        .bl-content {
+          padding: var(--space-3xl) 0;
           background: var(--offwhite);
+          min-height: 60vh;
+        }
+        .bl-toolbar {
+          display: flex;
+          align-items: baseline;
+          justify-content: space-between;
+          gap: var(--space-md);
+          flex-wrap: wrap;
+          margin-bottom: var(--space-xl);
+        }
+        .bl-filters {
+          display: flex;
+          gap: 0.5rem;
+          flex-wrap: wrap;
+        }
+        .bl-chip {
+          padding: 0.5rem 1.125rem;
+          border: 1px solid var(--coolgrey);
+          border-radius: 100px;
+          background: var(--white);
+          color: var(--graphite);
+          font-size: 0.8125rem;
+          font-weight: 600;
+          cursor: pointer;
+          transition:
+            background var(--dur-fast) var(--ease),
+            border-color var(--dur-fast) var(--ease),
+            color var(--dur-fast) var(--ease);
+        }
+        .bl-chip:hover {
+          border-color: var(--azure);
+          color: var(--azure);
+        }
+        .bl-chip.is-on {
+          background: var(--navy);
+          border-color: var(--navy);
+          color: var(--white);
+        }
+        .bl-count {
+          margin: 0;
+          font-family: var(--font-mono);
+          font-size: 0.75rem;
+          letter-spacing: 0.1em;
+          text-transform: uppercase;
+          color: var(--grey-500);
         }
 
-        .filter-btn.active {
-          background: var(--cobalt); /* Using a placeholder cobalt color or var */
-          background-color: #0056b3;
-          color: white;
-          border-color: #0056b3;
-        }
-
-        .post-grid {
+        /* ---- Grid ---- */
+        .bl-grid {
+          list-style: none;
+          margin: 0;
+          padding: 0;
           display: grid;
-          grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
-          gap: 30px;
+          grid-template-columns: repeat(3, 1fr);
+          gap: var(--space-lg);
+        }
+        .bl-grid li {
+          animation: cardIn var(--dur-slow) var(--ease) both;
+          animation-delay: calc(var(--i) * 70ms);
+        }
+        @keyframes cardIn {
+          from { opacity: 0; transform: translate3d(0, 18px, 0); }
+          to   { opacity: 1; transform: none; }
         }
 
-        .post-card {
-          background: white;
-          border-radius: 12px;
-          overflow: hidden;
-          box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
-          transition: transform 0.2s ease, box-shadow 0.2s ease;
-        }
-
-        .post-card:hover {
-          transform: translateY(-4px);
-          box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
-        }
-
-        .post-card a {
-          text-decoration: none;
-          color: inherit;
+        /* next/link never receives the styled-jsx scoping class, so every rule
+           below reaches the anchor through :global() off a hashed ancestor. */
+        .bl-grid :global(.bl-card) {
           display: flex;
           flex-direction: column;
           height: 100%;
+          background: var(--white);
+          border: 1px solid var(--coolgrey);
+          border-radius: var(--radius-lg);
+          overflow: hidden;
+          transition:
+            border-color var(--dur) var(--ease),
+            box-shadow var(--dur) var(--ease),
+            transform var(--dur) var(--ease);
         }
-
-        .image-wrapper {
+        .bl-grid :global(.bl-card:hover) {
+          border-color: rgba(11, 111, 191, 0.4);
+          box-shadow: 0 18px 40px rgba(10, 42, 78, 0.09);
+          transform: translateY(-2px);
+        }
+        .bl-grid :global(.bl-shot) {
           position: relative;
-          height: 220px;
-          width: 100%;
-          background: #E2E8F0;
+          display: block;
+          aspect-ratio: 16 / 10;
+          background: var(--navy-deep);
+          overflow: hidden;
         }
-
-        .category-tag {
-          position: absolute;
-          top: 16px;
-          right: 16px;
-          background: rgba(255, 255, 255, 0.9);
-          padding: 4px 12px;
-          border-radius: 99px;
-          font-size: 0.875rem;
-          font-weight: 600;
-          color: #0056b3;
+        .bl-grid :global(.bl-img) {
+          object-fit: cover;
+          transition: transform var(--dur-slow) var(--ease);
         }
+        .bl-grid :global(.bl-card:hover .bl-img) { transform: scale(1.04); }
 
-        .post-content {
-          padding: 24px;
+        .bl-grid :global(.bl-body) {
           display: flex;
           flex-direction: column;
-          flex-grow: 1;
+          flex: 1;
+          gap: 0.5rem;
+          padding: var(--space-lg);
         }
-
-        .meta {
+        .bl-grid :global(.bl-meta) {
           display: flex;
           align-items: center;
-          gap: 8px;
-          font-family: monospace;
-          color: #64748B;
-          font-size: 0.875rem;
-          margin-bottom: 12px;
+          flex-wrap: wrap;
+          gap: 0.4rem;
+          font-family: var(--font-mono);
+          font-size: 0.625rem;
+          letter-spacing: 0.1em;
+          text-transform: uppercase;
+          color: var(--grey-500);
         }
-
-        .post-content h3 {
-          font-size: 1.25rem;
-          margin-bottom: 12px;
+        .bl-grid :global(.bl-cat) { color: var(--azure); }
+        .bl-grid :global(.bl-title) {
+          font-size: 1.0625rem;
+          font-weight: 700;
+          letter-spacing: -0.015em;
+          line-height: 1.35;
           color: var(--navy);
-          line-height: 1.4;
         }
-
-        .post-content p {
-          color: #475569;
+        .bl-grid :global(.bl-excerpt) {
+          font-size: 0.875rem;
           line-height: 1.6;
-          margin-bottom: 24px;
-          flex-grow: 1;
+          color: var(--graphite);
         }
-
-        .read-more {
-          color: #0056b3;
-          font-weight: 600;
+        /* margin-top:auto pins the affordance to the card foot, so cards of
+           different excerpt lengths still line their arrows up. */
+        .bl-grid :global(.bl-go) {
           display: inline-flex;
           align-items: center;
+          gap: 0.4rem;
           margin-top: auto;
+          padding-top: var(--space-md);
+          font-size: 0.8125rem;
+          font-weight: 600;
+          color: var(--azure);
         }
+        .bl-grid :global(.bl-go svg) { transition: transform var(--dur) var(--ease); }
+        .bl-grid :global(.bl-card:hover .bl-go svg) { transform: translateX(4px); }
 
-        .no-posts {
+        /* ---- Empty ----
+           The old empty state was a dead sentence. This one gives the reader the
+           way back out of the filter they just applied. */
+        .bl-empty {
+          padding: var(--space-3xl) var(--space-xl);
           text-align: center;
-          padding: 60px 0;
-          color: #64748B;
-          font-size: 1.125rem;
+          background: var(--white);
+          border: 1px solid var(--coolgrey);
+          border-radius: var(--radius-lg);
+        }
+        .bl-empty p {
+          margin: 0 0 var(--space-lg);
+          font-size: 1rem;
+          color: var(--grey-600);
         }
 
-        @media (max-width: 768px) {
-          h1 {
-            font-size: 2.5rem;
-          }
-          .post-grid {
-            grid-template-columns: 1fr;
-          }
+        @media (max-width: 1100px) {
+          .bl-grid { grid-template-columns: repeat(2, 1fr); }
+        }
+
+        @media (max-width: 700px) {
+          .bl-grid { grid-template-columns: 1fr; }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+          .bl-grid li { animation: none; }
+          .bl-grid :global(.bl-card:hover) { transform: none; }
+          .bl-grid :global(.bl-card:hover .bl-img) { transform: none; }
         }
       `}</style>
-    </div>
+    </>
   );
 }

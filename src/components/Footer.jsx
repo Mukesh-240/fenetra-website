@@ -1,112 +1,328 @@
+/* styled-jsx is a client-only runtime, and layout.js is a Server Component,
+   so this directive is required — not optional cleanup. */
 'use client';
-import React from 'react';
+
 import Link from 'next/link';
 import Image from 'next/image';
-import { MapPin, Phone, Mail } from 'lucide-react';
+import { Phone, Mail, MapPin, ShieldCheck, Award } from 'lucide-react';
+
+const PHONE_DISPLAY = '+91 95663 26131';
+const PHONE_HREF = 'tel:+919566326131';
+const EMAIL = 'info@fenetra.in';
+
+const COMPANY_LINKS = [
+  { href: '/about', label: 'About Us' },
+  { href: '/quality', label: 'Quality Standards' },
+  { href: '/industries', label: 'Industries Served' },
+  { href: '/blog', label: 'Insights' },
+  { href: '/contact', label: 'Contact' },
+];
+
+/* Mirrors src/data/products.js so the footer never advertises a grade that
+   has no page behind it. */
+const PRODUCT_LINKS = [
+  { href: '/products/pp', label: 'PP — Polypropylene' },
+  { href: '/products/ppcp', label: 'PPCP — PP Copolymer' },
+  { href: '/products/abs-pc', label: 'ABS & PC' },
+  { href: '/products/pp-b120ma', label: 'PP-B120MA' },
+  { href: '/products/rp-ppcp', label: 'RP-PPCP — Reprocessed' },
+];
 
 export default function Footer() {
   return (
     <footer className="footer">
-      <div className="footer-grid">
-        <div className="footer-col">
-          <Link href="/">
-            <Image 
-              src="/images/logo-transparent.png" 
-              width={180} 
-              height={48} 
-              alt="Fenetra Industries" 
-              style={{ objectFit: 'contain' }}
-            />
-          </Link>
-          <p className="footer-tagline">Excellence in Polymer Engineering</p>
-          <p className="footer-about">
-            A leading distributor and manufacturer of high-quality polymer granules, serving diverse industrial needs with precision and reliability.
+      <div className="container">
+        <div className="grid">
+          <div className="brand">
+            <Link href="/" className="brand-logo" aria-label="Fenetra Industries — home">
+              <Image
+                src="/images/logo-mark.png"
+                width={424}
+                height={146}
+                alt="Fenetra Industries"
+              />
+            </Link>
+
+            <p className="brand-desc">
+              Distributor of virgin and reprocessed polymer granules to
+              manufacturers across India. Sourced direct from Reliance and
+              Indian Oil, verified before dispatch.
+            </p>
+
+            <ul className="marks" role="list">
+              <li>
+                <ShieldCheck size={14} strokeWidth={2.25} aria-hidden="true" />
+                Reliance Authorized Distributor
+              </li>
+              <li>
+                <Award size={14} strokeWidth={2.25} aria-hidden="true" />
+                ISO 9001:2015 Certified
+              </li>
+            </ul>
+          </div>
+
+          <nav className="col" aria-label="Company">
+            <h2 className="col-head">Company</h2>
+            <ul className="links" role="list">
+              {COMPANY_LINKS.map((l) => (
+                <li key={l.href}>
+                  <Link href={l.href}>{l.label}</Link>
+                </li>
+              ))}
+            </ul>
+          </nav>
+
+          <nav className="col" aria-label="Product grades">
+            <h2 className="col-head">Grades</h2>
+            <ul className="links" role="list">
+              {PRODUCT_LINKS.map((l) => (
+                <li key={l.href}>
+                  <Link href={l.href}>{l.label}</Link>
+                </li>
+              ))}
+            </ul>
+          </nav>
+
+          <div className="col">
+            <h2 className="col-head">Contact</h2>
+            <ul className="contact" role="list">
+              <li>
+                <Phone size={15} strokeWidth={2} aria-hidden="true" />
+                <a href={PHONE_HREF}>{PHONE_DISPLAY}</a>
+              </li>
+              <li>
+                <Mail size={15} strokeWidth={2} aria-hidden="true" />
+                <a href={`mailto:${EMAIL}`}>{EMAIL}</a>
+              </li>
+              <li>
+                <MapPin size={15} strokeWidth={2} aria-hidden="true" />
+                <span>Sriperumbudur, Chennai,<br />Tamil Nadu, India</span>
+              </li>
+            </ul>
+
+            <Link href="/contact" className="cta">Request a Quotation</Link>
+          </div>
+        </div>
+
+        <div className="bottom">
+          <p>© {new Date().getFullYear()} Fenetra Industries. All rights reserved.</p>
+          <p className="bottom-note">
+            Specifications are typical values and are not a guarantee of
+            performance. Request a datasheet for batch-specific figures.
           </p>
-        </div>
-
-        <div className="footer-col">
-          <h4 className="footer-heading">Quick Links</h4>
-          <ul className="footer-links">
-            <li><Link href="/">Home</Link></li>
-            <li><Link href="/about">About</Link></li>
-            <li><Link href="/products">Products</Link></li>
-            <li><Link href="/industries">Industries</Link></li>
-            <li><Link href="/quality">Quality</Link></li>
-            <li><Link href="/suppliers">Suppliers</Link></li>
-            <li><Link href="/clients">Clients</Link></li>
-            <li><Link href="/blog">Blog</Link></li>
-            <li><Link href="/locations">Locations</Link></li>
-            <li><Link href="/contact">Contact</Link></li>
-          </ul>
-        </div>
-
-        <div className="footer-col">
-          <h4 className="footer-heading">Our Products</h4>
-          <ul className="footer-links">
-            <li><Link href="/products/pp">PP</Link></li>
-            <li><Link href="/products/abs-pc">ABS & PC</Link></li>
-            <li><Link href="/products/ppcp">PPCP</Link></li>
-            <li><Link href="/products/rp-ppcp">RP-PPCP</Link></li>
-            <li><Link href="/products/pp-b120ma">PP-B120MA</Link></li>
-          </ul>
-        </div>
-
-        <div className="footer-col">
-          <h4 className="footer-heading">Contact Us</h4>
-          <div className="footer-contact-item">
-            <span className="footer-contact-icon" style={{ display: 'flex', color: 'var(--amber)', marginTop: '4px' }}><MapPin size={18} /></span>
-            <span><strong>Head Office:</strong><br />No. 158, BVL Blossom, Next to Sathyam Grand Hotel,<br />Chennai-Bangalore Highway, Sriperumbudur</span>
-          </div>
-          <div className="footer-contact-item">
-            <span className="footer-contact-icon" style={{ display: 'flex', color: 'var(--amber)', marginTop: '4px' }}><MapPin size={18} /></span>
-            <span><strong>Branch Office:</strong><br />Plot No. 10, Thiru Nagar, Mannur-Aranvoyal Road,<br />Mannur Village, Sriperumbudur - 602105</span>
-          </div>
-          <div className="footer-contact-item">
-            <span className="footer-contact-icon" style={{ display: 'flex', color: 'var(--amber)' }}><Phone size={18} /></span>
-            <span>+91 95663 26131</span>
-          </div>
-          <div className="footer-contact-item">
-            <span className="footer-contact-icon" style={{ display: 'flex', color: 'var(--amber)' }}><Mail size={18} /></span>
-            <span>info@fenetra.in</span>
-          </div>
-        </div>
-      </div>
-
-      <div className="footer-divider"></div>
-
-      <div className="footer-bottom">
-        <div className="footer-copyright">
-          &copy; {new Date().getFullYear()} Fenetra Industries. All rights reserved.
-        </div>
-        <div className="footer-badges">
-          <span className="footer-badge footer-badge--iso">ISO 9001:2015</span>
-          <span className="footer-badge footer-badge--distributor">Reliance Authorized Distributor</span>
         </div>
       </div>
 
       <style jsx>{`
-        .footer { background: var(--navy); color: rgba(255,255,255,0.75); padding-top: 4rem; }
-        .footer-grid { display: grid; grid-template-columns: 1.5fr 1fr 1fr 1.5fr; gap: 3rem; max-width: 1280px; margin: 0 auto; padding: 0 1.5rem; }
-        .footer-heading { color: white; font-family: var(--font-display); font-size: 1rem; font-weight: 600; margin-bottom: 1.5rem; position: relative; padding-bottom: 0.75rem; margin-top: 0; }
-        .footer-heading::after { content: ''; position: absolute; bottom: 0; left: 0; width: 32px; height: 2px; background: var(--cobalt); }
-        .footer-tagline { font-family: var(--font-mono); font-size: 0.8125rem; color: var(--amber); margin: 1rem 0; line-height: 1.6; font-style: italic; }
-        .footer-about { font-size: 0.875rem; line-height: 1.7; color: rgba(255,255,255,0.6); }
-        .footer-links { list-style: none; padding: 0; margin: 0; }
-        .footer-links li { margin-bottom: 0.625rem; }
-        .footer-links a { color: rgba(255,255,255,0.6); font-size: 0.9rem; transition: all 0.3s; position: relative; padding-left: 0; text-decoration: none; }
-        .footer-links a:hover { color: var(--cobalt); padding-left: 4px; }
-        .footer-contact-item { display: flex; gap: 0.75rem; margin-bottom: 1rem; font-size: 0.875rem; line-height: 1.6; }
-        .footer-contact-icon { color: var(--cobalt); font-size: 1rem; flex-shrink: 0; margin-top: 2px; }
-        .footer-divider { height: 1px; background: rgba(30,111,217,0.15); margin-top: 3rem; max-width: 1280px; margin-left: auto; margin-right: auto; }
-        .footer-bottom { max-width: 1280px; margin: 0 auto; padding: 1.5rem; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 1rem; }
-        .footer-copyright { font-size: 0.8125rem; color: rgba(255,255,255,0.4); }
-        .footer-badges { display: flex; gap: 1rem; align-items: center; }
-        .footer-badge { font-size: 0.75rem; padding: 0.375rem 0.75rem; border-radius: 4px; font-family: var(--font-mono); font-weight: 500; }
-        .footer-badge--iso { background: rgba(30,111,217,0.15); color: var(--cobalt); }
-        .footer-badge--distributor { background: rgba(201,146,46,0.15); color: var(--amber); }
+        .footer {
+          background: var(--navy-deep);
+          color: rgba(255, 255, 255, 0.68);
+          padding: var(--section-y) 0 var(--space-xl);
+          /* One hairline of brand colour across the top so the footer reads as
+             a deliberate close rather than the page running out. */
+          border-top: 2px solid var(--azure);
+          font-size: 0.9375rem;
+        }
 
-        @media (max-width: 1024px) { .footer-grid { grid-template-columns: 1fr 1fr; } }
-        @media (max-width: 768px) { .footer-grid { grid-template-columns: 1fr; } .footer-bottom { flex-direction: column; text-align: center; } .footer-badges { justify-content: center; } }
+        .grid {
+          display: grid;
+          grid-template-columns: 1.6fr 1fr 1.15fr 1.15fr;
+          gap: var(--space-2xl);
+          padding-bottom: var(--space-2xl);
+        }
+
+        /* ---- Brand column ---- */
+        .brand :global(.brand-logo) {
+          display: inline-block;
+          margin-bottom: var(--space-md);
+        }
+
+        /* Same asset and same 42px height as the header, so the two read as
+           one mark rather than two. The wordmark is graphite, which vanishes
+           on navy, so it is knocked to white — the standard reversed-logo
+           treatment. That colour shift is unavoidable on a dark surface;
+           keeping the size identical is what makes them match. */
+        .brand :global(.brand-logo img) {
+          height: 42px;
+          width: auto;
+          filter: brightness(0) invert(1);
+          opacity: 0.95;
+        }
+
+        .brand-desc {
+          max-width: 38ch;
+          line-height: 1.7;
+          margin-bottom: var(--space-lg);
+          color: rgba(255, 255, 255, 0.6);
+        }
+
+        .marks {
+          list-style: none;
+          padding: 0;
+          margin: 0;
+          display: flex;
+          flex-direction: column;
+          gap: 0.5rem;
+        }
+
+        .marks li {
+          display: inline-flex;
+          align-items: center;
+          gap: 0.5rem;
+          font-family: var(--font-mono);
+          font-size: 0.6875rem;
+          letter-spacing: 0.08em;
+          text-transform: uppercase;
+          color: rgba(255, 255, 255, 0.75);
+        }
+
+        .marks :global(svg) {
+          color: var(--azure);
+          flex-shrink: 0;
+        }
+
+        /* ---- Link columns ---- */
+        .col-head {
+          font-family: var(--font-mono);
+          font-size: 0.6875rem;
+          font-weight: 500;
+          letter-spacing: 0.14em;
+          text-transform: uppercase;
+          color: var(--white);
+          margin: 0 0 var(--space-md);
+          padding-bottom: 0.625rem;
+          border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+        }
+
+        .links {
+          list-style: none;
+          padding: 0;
+          margin: 0;
+          display: flex;
+          flex-direction: column;
+          gap: 0.625rem;
+        }
+
+        /* :global() — these are next/link, which never receives the styled-jsx
+           scoping class. A bare selector here would match nothing. */
+        .links :global(a) {
+          color: rgba(255, 255, 255, 0.62);
+          font-size: 0.875rem;
+          /* Colour only. The old rule shifted padding on hover, which moved
+             every sibling link under the cursor. */
+          transition: color var(--dur-fast) var(--ease);
+        }
+
+        .links :global(a:hover) {
+          color: var(--white);
+        }
+
+        /* ---- Contact ---- */
+        .contact {
+          list-style: none;
+          padding: 0;
+          margin: 0 0 var(--space-lg);
+          display: flex;
+          flex-direction: column;
+          gap: 0.75rem;
+        }
+
+        .contact li {
+          display: flex;
+          align-items: flex-start;
+          gap: 0.625rem;
+          font-size: 0.875rem;
+          line-height: 1.5;
+          color: rgba(255, 255, 255, 0.62);
+        }
+
+        .contact :global(svg) {
+          color: var(--azure);
+          flex-shrink: 0;
+          margin-top: 3px;
+        }
+
+        .contact a {
+          color: rgba(255, 255, 255, 0.62);
+          transition: color var(--dur-fast) var(--ease);
+        }
+
+        .contact a:hover {
+          color: var(--white);
+        }
+
+        .col :global(.cta) {
+          display: inline-flex;
+          align-items: center;
+          justify-content: center;
+          padding: 0.75rem 1.25rem;
+          border: 1px solid rgba(255, 255, 255, 0.24);
+          border-radius: var(--radius);
+          color: var(--white);
+          font-size: 0.875rem;
+          font-weight: 600;
+          transition:
+            background var(--dur-fast) var(--ease),
+            border-color var(--dur-fast) var(--ease);
+        }
+
+        .col :global(.cta:hover) {
+          background: var(--azure);
+          border-color: var(--azure);
+          color: var(--white);
+        }
+
+        /* ---- Bottom ---- */
+        .bottom {
+          display: flex;
+          justify-content: space-between;
+          align-items: baseline;
+          gap: var(--space-lg);
+          flex-wrap: wrap;
+          padding-top: var(--space-lg);
+          border-top: 1px solid rgba(255, 255, 255, 0.1);
+          font-size: 0.8125rem;
+          color: rgba(255, 255, 255, 0.45);
+        }
+
+        .bottom p {
+          margin: 0;
+        }
+
+        /* Procurement readers look for this. Its absence is a credibility gap
+           on any supplier site that publishes figures. */
+        .bottom-note {
+          max-width: 52ch;
+          text-align: right;
+          font-size: 0.75rem;
+          line-height: 1.5;
+        }
+
+        @media (max-width: 1000px) {
+          .grid {
+            grid-template-columns: 1fr 1fr;
+            gap: var(--space-xl);
+          }
+
+          .brand {
+            grid-column: 1 / -1;
+          }
+        }
+
+        @media (max-width: 560px) {
+          .grid {
+            grid-template-columns: 1fr;
+          }
+
+          .bottom {
+            flex-direction: column;
+            align-items: flex-start;
+          }
+
+          .bottom-note {
+            text-align: left;
+          }
+        }
       `}</style>
     </footer>
   );
